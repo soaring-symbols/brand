@@ -1,5 +1,5 @@
 // Renders every PNG in exports/ from the SVGs in marks/: the icons each
-// integration ships and the Figma Community thumbnail.
+// integration ships and the store images of each plugin.
 //   npm run render
 // Fonts come from Google Fonts on the first run and are cached in
 // node_modules/.cache/brand: Overpass, the brand typeface, and Inter for the
@@ -15,6 +15,8 @@ const AIRLINES = `${ROOT}/node_modules/soaring-symbols/dist/airlines`
 const FONTS = [
     ...(await googleFont('Overpass', [400, 700, 800])),
     ...(await googleFont('Inter', [400, 700])),
+    // Penpot draws its UI in Work Sans
+    ...(await googleFont('Work Sans', [400, 500, 600, 700])),
 ]
 
 const render = (svg, width) =>
@@ -896,12 +898,9 @@ ${right}
 </svg>`
 
 // A frame on the board holding airline logos, the first one just dropped
-// there and selected, with the pointer that dropped it
-const miroFrame = () => {
-    const x = RX,
-        y = 196,
-        w = RW,
-        h = MSH - y - 52
+// there and selected in the app's selection color, with the pointer that
+// dropped it
+const logoFrame = (x, y, w, h, color) => {
     const slugs = [
         'vietnam-airlines',
         'singapore-airlines',
@@ -930,12 +929,12 @@ const miroFrame = () => {
         sw = size,
         sh = size * 0.4
     const handle = (hx, hy) =>
-        `<circle cx="${hx}" cy="${hy}" r="5" fill="#ffffff" stroke="${MIRO.blue}" stroke-width="2"/>`
+        `<circle cx="${hx}" cy="${hy}" r="5" fill="#ffffff" stroke="${color}" stroke-width="2"/>`
 
     return `<text x="${x}" y="${y - 10}" font-family="Inter" font-size="13" fill="${LIGHT}" fill-opacity="0.6">Partner airlines</text>
 <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>
 ${cells}
-<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="none" stroke="${MIRO.blue}" stroke-width="2"/>
+<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="none" stroke="${color}" stroke-width="2"/>
 ${handle(sx, sy)}${handle(sx + sw, sy)}${handle(sx, sy + sh)}${handle(sx + sw, sy + sh)}
 <path d="M ${sx + sw - 18} ${sy + sh - 4} l 0 30 l 8 -7 l 6 13 l 6 -2.5 l -6 -12.5 l 11 -0.5 Z" fill="#1e1e1e" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>`
 }
@@ -946,7 +945,7 @@ write(
         miroShot(
             panelDetail(MIRO, ...VN, '#000000', VN_PRIMARY),
             `${miroText('Airline logos on your board', 'Click a mark, or drag it where it goes.', 104)}
-${miroFrame()}`,
+${logoFrame(RX, 196, RW, MSH - 196 - 52, MIRO.blue)}`,
         ),
         MSW,
     ),
@@ -977,5 +976,157 @@ write(
             ),
         ),
         MSW,
+    ),
+)
+
+// The Penpot Hub images: the plugin's icon (400 × 400, as the submission
+// form recommends), a cover (1390 × 724) and three screenshots at the same
+// size. The plugin's panel is drawn in Penpot's own colors (from
+// @penpot/plugin-styles, as src/index.html in soaring-symbols/penpot uses
+// them) inside Penpot's plugin modal: the plugin's name, a close button and
+// a rule over the panel, which Penpot frames with a 20px margin of its own
+write('penpot/icon.png', render(markSvg('square-signal'), 400))
+
+const PENPOT_TIPS = {
+    list: PANEL_TIPS.list,
+    detail: [PANEL_ICONS.click, 'Click a mark to insert it'],
+}
+const PENPOT_LIGHT = {
+    bg: '#ffffff',
+    tertiary: '#eef0f2',
+    divider: '#e8eaee',
+    text: '#000000',
+    secondary: '#495e74',
+    tertiaryText: '#8f9da3',
+    accent: '#6911d4',
+    shadow: 0.25,
+    tips: PENPOT_TIPS,
+}
+const PENPOT_DARK = {
+    dark: true,
+    chip: true,
+    bg: '#18181a',
+    tertiary: '#2e3434',
+    divider: '#2e3434',
+    text: '#ffffff',
+    secondary: '#8f9da3',
+    tertiaryText: '#64737a',
+    accent: '#7efff5',
+    shadow: 0.55,
+    tips: PENPOT_TIPS,
+}
+const PSW = 1390,
+    PSH = 724
+// The modal: 20px around the panel's frame, which already keeps about 10px
+// of its own at the sides, and the title bar above it
+const PM = 10,
+    PBAR = 56,
+    PMW = FW + 2 * PM,
+    PMH = 560 + PBAR + PM
+
+const penpotModal = (t, body, x, y, id) => `
+<defs>
+  <filter id="${id}-shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#000000" flood-opacity="${t.shadow}"/>
+  </filter>
+  <clipPath id="${id}"><rect width="${PMW}" height="${PMH}" rx="12"/></clipPath>
+</defs>
+<g transform="translate(${x} ${y})">
+<rect width="${PMW}" height="${PMH}" rx="12" fill="${t.bg}" filter="url(#${id}-shadow)"/>
+<g clip-path="url(#${id})" font-family="Work Sans">
+  <text x="20" y="32" font-size="14" font-weight="500" fill="${t.secondary}">Soaring Symbols</text>
+  <path d="M ${PMW - 30} 21 l 10 10 M ${PMW - 20} 21 l -10 10" stroke="${t.secondary}" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="20" y="${PBAR - 8}" width="${PMW - 40}" height="1" fill="${t.divider}"/>
+  <g transform="translate(${PM} ${PBAR})">${body}</g>
+</g>
+</g>`
+
+// Penpot's canvas behind the modal: the brand's dark board, a dot grid
+const penpotCanvas = (id) => `<defs>
+  <pattern id="${id}" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="12" cy="12" r="1.2" fill="${LIGHT}" fill-opacity="0.1"/>
+  </pattern>
+</defs>
+<rect width="${PSW}" height="${PSH}" fill="${DARK}"/>
+<rect width="${PSW}" height="${PSH}" fill="url(#${id})"/>`
+
+// The modal a little smaller than life, so it fits the image's height with
+// room above and below
+const PSCALE = (PSH - 64) / PMH
+const PX = 96,
+    PY = (PSH - PMH * PSCALE) / 2
+const penpotShot = (t, body, right) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${PSW}" height="${PSH}" viewBox="0 0 ${PSW} ${PSH}" font-family="Overpass">
+${penpotCanvas('pp-dots')}
+<g transform="translate(${PX} ${PY}) scale(${PSCALE})">${penpotModal(t, body, 0, 0, 'pp-modal')}</g>
+${right}
+</svg>`
+
+// The headline right of the modal: a title and at most one line under it
+const PRX = PX + PMW * PSCALE + 72,
+    PRW = PSW - PRX - 72
+const penpotText = (title, line, y) => `
+<text x="${PRX}" y="${y}" font-size="40" font-weight="800" fill="${LIGHT}">${title}</text>
+${line ? `<text x="${PRX}" y="${y + 42}" font-size="22" fill="${LIGHT}" fill-opacity="0.75">${line}</text>` : ''}`
+
+// The cover: the brand, a headline and a line, beside the panel in
+// Penpot's light theme with marks placed on a board below the text
+const penpotCover = `<svg xmlns="http://www.w3.org/2000/svg" width="${PSW}" height="${PSH}" viewBox="0 0 ${PSW} ${PSH}" font-family="Overpass">
+${penpotCanvas('pc-dots')}
+${mark.replace('<svg ', '<svg width="48" height="48" x="96" y="80" ')}
+<text x="160" y="113" font-size="30" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
+<text font-size="76" font-weight="800" fill="${LIGHT}">
+  <tspan x="96" y="260">Airline logos,</tspan>
+  <tspan x="96" y="348">right in Penpot.</tspan>
+</text>
+<text font-size="28" fill="${LIGHT}" fill-opacity="0.72">
+  <tspan x="96" y="428">Search ${airlineCount}+ airlines by name or code, then insert</tspan>
+  <tspan x="96" y="468">a logo, icon or tail as vector layers.</tspan>
+</text>
+<rect x="96" y="520" width="136" height="10" rx="5" fill="${YELLOW}"/>
+<g transform="translate(${PSW - 96 - PMW * PSCALE} ${PY}) scale(${PSCALE})">${penpotModal(PENPOT_LIGHT, panelDetail(PENPOT_LIGHT, ...VN, '#000000', VN_PRIMARY), 0, 0, 'pc-modal')}</g>
+</svg>`
+write('penpot/cover.png', render(penpotCover, PSW))
+
+write(
+    'penpot/screenshot-1.png',
+    render(
+        penpotShot(
+            PENPOT_LIGHT,
+            panelDetail(PENPOT_LIGHT, ...VN, '#000000', VN_PRIMARY),
+            `${penpotText('Airline logos in your designs', 'Click a mark to insert it as vector layers.', 112)}
+${logoFrame(PRX, 210, PRW, PSH - 210 - 64, PENPOT_LIGHT.accent)}`,
+        ),
+        PSW,
+    ),
+)
+write(
+    'penpot/screenshot-2.png',
+    render(
+        penpotShot(
+            PENPOT_DARK,
+            await panelList(PENPOT_DARK),
+            penpotText(
+                `Search ${airlineCount}+ airlines`,
+                'By name or code, plus the airline alliances.',
+                PSH / 2 - 10,
+            ),
+        ),
+        PSW,
+    ),
+)
+write(
+    'penpot/screenshot-3.png',
+    render(
+        penpotShot(
+            PENPOT_DARK,
+            panelDetail(PENPOT_DARK, ...VN, VN_PRIMARY, VN_PRIMARY),
+            penpotText(
+                'Every version of a mark',
+                'Color, mono in any color, and for dark backgrounds.',
+                PSH / 2 - 10,
+            ),
+        ),
+        PSW,
     ),
 )
