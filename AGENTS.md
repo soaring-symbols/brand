@@ -26,6 +26,7 @@ The integrations keep a copy of their file; after changing a mark or the thumbna
 | `miro/*.png`                         | `store/` in soaring-symbols/miro, under the same names                               |
 | `penpot/icon.png`                    | `src/icon.png` (the manifest's icon) in soaring-symbols/penpot                       |
 | `penpot/*.png` (but `icon.png`)      | `store/` in soaring-symbols/penpot, under the same names                             |
+| `sketch/icon.png`                    | `store/icon.png` (the manifest's icon) in soaring-symbols/sketch                     |
 | `framer/poster.png`                  | Uploaded by hand as the poster of the Framer creator profile                         |
 | `github/avatar-signal.png`           | Uploaded by hand as the GitHub organization avatar                                   |
 | `web/*.png`                          | `public/` in soaring-symbols/website, under the same names                           |

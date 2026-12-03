@@ -41,7 +41,7 @@ const markSvg = (name) => readFileSync(`${ROOT}/marks/${name}.svg`, 'utf8')
 
 // Icons: the square marks fill the frame, for places that crop or round the
 // corners themselves (GitHub, Figma, Webflow); the rounded ones carry their own
-// corners and margin (Raycast)
+// corners and margin (Raycast, Sketch)
 for (const variant of ['signal', 'board']) {
     write(
         `github/avatar-${variant}.png`,
@@ -55,6 +55,10 @@ for (const variant of ['signal', 'board']) {
 write('figma/icon.png', render(markSvg('square-signal'), 128))
 // The app icon in the Webflow app's settings, which asks for 256×256
 write('webflow/icon.png', render(markSvg('square-signal'), 256))
+// The Sketch plugin's icon (the manifest's icon), shown as it is in Sketch's
+// Plugins settings beside macOS-style icons, so the rounded mark, at 256 for
+// Retina screens
+write('sketch/icon.png', render(markSvg('rounded-signal'), 256))
 
 // Web icons for the website: the square mark for iOS home screens and the
 // manifest's "any" icons, and a maskable one for Android, which masks icons
