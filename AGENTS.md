@@ -16,36 +16,36 @@ The Soaring Symbols project's own brand mark (not airline logos, which live in [
 
 The integrations keep a copy of their file; after changing a mark or the thumbnail, render, then copy the new file into each repo that uses it:
 
-| Export                               | Copied to                                                                            |
-| :----------------------------------- | :----------------------------------------------------------------------------------- |
-| `raycast/icon-signal.png`            | `assets/extension-icon.png` in soaring-symbols/raycast                               |
-| `figma/icon.png`                     | `store/icon.png` in soaring-symbols/figma                                            |
-| `figma/thumbnail.png`                | `store/thumbnail.png` in soaring-symbols/figma                                       |
-| `framer/*.png` (but `poster.png`)    | `store/` in soaring-symbols/framer, under the same names                             |
-| `webflow/*.png`                      | `store/` in soaring-symbols/webflow, under the same names                            |
-| `miro/*.png`                         | `store/` in soaring-symbols/miro, under the same names                               |
-| `penpot/icon.png`                    | `src/icon.png` (the manifest's icon) in soaring-symbols/penpot                       |
-| `penpot/*.png` (but `icon.png`)      | `store/` in soaring-symbols/penpot, under the same names                             |
-| `sketch/icon.png`                    | `store/icon.png` (the manifest's icon) in soaring-symbols/sketch                     |
-| `framer/poster.png`                  | Uploaded by hand as the poster of the Framer creator profile                         |
-| `github/avatar-signal.png`           | Uploaded by hand as the GitHub organization avatar                                   |
-| `web/*.png`                          | `public/` in soaring-symbols/website, under the same names                           |
+| Export | Copied to |
+| :--- | :--- |
+| `raycast/icon-signal.png` | `assets/extension-icon.png` in soaring-symbols/raycast |
+| `figma/icon.png` | `store/icon.png` in soaring-symbols/figma |
+| `figma/thumbnail.png` | `store/thumbnail.png` in soaring-symbols/figma |
+| `framer/*.png` (but `poster.png`) | `store/` in soaring-symbols/framer, under the same names |
+| `webflow/*.png` | `store/` in soaring-symbols/webflow, under the same names |
+| `miro/*.png` | `store/` in soaring-symbols/miro, under the same names |
+| `penpot/icon.png` | `src/icon.png` (the manifest's icon) in soaring-symbols/penpot |
+| `penpot/*.png` (but `icon.png`) | `store/` in soaring-symbols/penpot, under the same names |
+| `sketch/icon.png` | `store/icon.png` (the manifest's icon) in soaring-symbols/sketch |
+| `framer/poster.png` | Uploaded by hand as the poster of the Framer creator profile |
+| `github/avatar-signal.png` | Uploaded by hand as the GitHub organization avatar |
+| `web/*.png` | `public/` in soaring-symbols/website, under the same names |
 | `marks/icon*.svg`, `marks/logo*.svg` | `public/brand/` in soaring-symbols/website, under the same names, for its Brand page |
 
 The store images show the plugins' UI, so update them when a plugin's look or features change, and keep their text in step with `store/LISTING.md` in that plugin's repository. The Webflow panel follows `src/index.html` there, in CSS pixels. The Miro panel follows `src/panel.html` in soaring-symbols/miro, always in its light colors. The Framer panel follows `src/styles.css` there, in CSS pixels. The Penpot panel follows `src/index.html` in soaring-symbols/penpot, in Penpot's colors from `@penpot/plugin-styles`.
 
 ## Commands
 
-| Command          | What it does                                                         |
-| :--------------- | :------------------------------------------------------------------- |
-| `npm run marks`  | Write the `icon*.svg` marks and the `logo*.svg` lockups in `marks/`. |
-| `npm run render` | Render every file in `exports/`.                                     |
-| `npm run lint`   | ESLint, then Prettier in check mode.                                 |
-| `npm run format` | Prettier.                                                            |
+| Command | What it does |
+| :--- | :--- |
+| `npm run marks` | Write the `icon*.svg` marks and the `logo*.svg` lockups in `marks/`. |
+| `npm run render` | Render every file in `exports/`. |
+| `npm run lint` | ESLint, then Prettier in check mode. |
+| `npm run format` | Prettier. |
 
 Dependencies are tracked in both `package-lock.json` and `bun.lock`; update both together.
 
 ## Conventions
 
-- Prettier (4 spaces, single quotes, no semicolons, trailing commas, width 80) and ESLint, including a blank line before `return`, as in the other Soaring Symbols repos.
+- Prettier (4 spaces, single quotes, no semicolons, trailing commas, width 80) and ESLint, including a blank line before `return`, as in the other Soaring Symbols repos. Markdown is left to markdownlint: `*.md` is in `.prettierignore`, since Prettier pads tables to line up their columns and has no option to stop it, so tables stay compact (`| a | b |`).
 - Commits follow Conventional Commits, e.g. `feat: add a Raycast store screenshot`, `fix: align the hinge line`.

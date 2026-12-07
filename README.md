@@ -9,16 +9,16 @@ Two split-flap tiles reading "SS", like a departure board, in two colorways:
 - **Signal**: the tiles on wayfinding yellow, for app icons and avatars. The only place the yellow goes behind the mark.
 - **Board**: the tiles on departure-board dark, their flaps a step lighter so they stand off it, as in the dark marks.
 
-| Color            | Hex       | Use                                       |
-| :--------------- | :-------- | :---------------------------------------- |
-| Signal           | `#ffc20e` | The one accent: the app icons' background |
-| Board            | `#1f242b` | Dark background                           |
-| Flap top         | `#2b3139` | Upper half of a tile                      |
-| Flap bottom      | `#262b32` | Lower half of a tile                      |
-| Dark flap top    | `#38404b` | Upper half of a tile on dark              |
-| Dark flap bottom | `#313842` | Lower half of a tile on dark              |
-| Hinge            | `#13161a` | The line across a tile                    |
-| Paper            | `#ecebe4` | Letters and text on dark                  |
+| Color | Hex | Use |
+| :--- | :--- | :--- |
+| Signal | `#ffc20e` | The one accent: the app icons' background |
+| Board | `#1f242b` | Dark background |
+| Flap top | `#2b3139` | Upper half of a tile |
+| Flap bottom | `#262b32` | Lower half of a tile |
+| Dark flap top | `#38404b` | Upper half of a tile on dark |
+| Dark flap bottom | `#313842` | Lower half of a tile on dark |
+| Hinge | `#13161a` | The line across a tile |
+| Paper | `#ecebe4` | Letters and text on dark |
 
 The typeface is [Overpass](https://fonts.google.com/specimen/Overpass), which descends from Highway Gothic, the lettering of road and airport signs.
 
@@ -39,20 +39,20 @@ The lockups pair the mark with the name in Overpass ExtraBold, outlined, cropped
 
 `exports/` holds what is rendered from them, committed so each integration can copy its file:
 
-| File                              | Size      | Used by                                                                                              |
-| :-------------------------------- | :-------- | :--------------------------------------------------------------------------------------------------- |
-| `github/avatar-signal.png`        | 512×512   | The GitHub organization avatar (`avatar-board.png` is the dark option)                               |
-| `raycast/icon-signal.png`         | 512×512   | [Raycast extension](https://github.com/soaring-symbols/raycast) icon                                 |
-| `figma/icon.png`                  | 128×128   | [Figma plugin](https://github.com/soaring-symbols/figma) Community icon                              |
-| `figma/thumbnail.png`             | 1920×1080 | Figma plugin Community thumbnail                                                                     |
-| `framer/icon.png`                 | 128×128   | [Framer plugin](https://github.com/soaring-symbols/framer) Marketplace icon                          |
-| `framer/thumbnail.png`            | 1600×1200 | Framer plugin Marketplace thumbnail                                                                  |
-| `framer/screenshot-*.png`         | 1600×1200 | Framer plugin Marketplace screenshots: an airline's marks in the light and dark themes, and the list |
-| `framer/poster.png`               | 2400×400  | The Framer creator profile's poster, uploaded by hand                                                |
-| `sketch/icon.png`                 | 256×256   | [Sketch plugin](https://github.com/soaring-symbols/sketch) icon, in Sketch's Plugins settings        |
-| `web/apple-touch-icon.png`        | 180×180   | The [website](https://github.com/soaring-symbols/website)'s home screen icon on iPhone and iPad      |
-| `web/icon-{192,512}.png`          | 192, 512  | The website's web app manifest icons, `purpose: "any"`                                               |
-| `web/icon-maskable-{192,512}.png` | 192, 512  | The same, `purpose: "maskable"`: the tiles shrunk to fit Android's 80% safe zone                     |
+| File | Size | Used by |
+| :--- | :--- | :--- |
+| `github/avatar-signal.png` | 512×512 | The GitHub organization avatar (`avatar-board.png` is the dark option) |
+| `raycast/icon-signal.png` | 512×512 | [Raycast extension](https://github.com/soaring-symbols/raycast) icon |
+| `figma/icon.png` | 128×128 | [Figma plugin](https://github.com/soaring-symbols/figma) Community icon |
+| `figma/thumbnail.png` | 1920×1080 | Figma plugin Community thumbnail |
+| `framer/icon.png` | 128×128 | [Framer plugin](https://github.com/soaring-symbols/framer) Marketplace icon |
+| `framer/thumbnail.png` | 1600×1200 | Framer plugin Marketplace thumbnail |
+| `framer/screenshot-*.png` | 1600×1200 | Framer plugin Marketplace screenshots: an airline's marks in the light and dark themes, and the list |
+| `framer/poster.png` | 2400×400 | The Framer creator profile's poster, uploaded by hand |
+| `sketch/icon.png` | 256×256 | [Sketch plugin](https://github.com/soaring-symbols/sketch) icon, in Sketch's Plugins settings |
+| `web/apple-touch-icon.png` | 180×180 | The [website](https://github.com/soaring-symbols/website)'s home screen icon on iPhone and iPad |
+| `web/icon-{192,512}.png` | 192, 512 | The website's web app manifest icons, `purpose: "any"` |
+| `web/icon-maskable-{192,512}.png` | 192, 512 | The same, `purpose: "maskable"`: the tiles shrunk to fit Android's 80% safe zone |
 
 The website's favicon and social cards are drawn in the [website repo](https://github.com/soaring-symbols/website) itself; its home screen and manifest icons come from `web/`.
 
