@@ -3,11 +3,13 @@
 //   npm run render
 // Fonts come from Google Fonts on the first run and are cached in
 // node_modules/.cache/brand: Overpass, the brand typeface, and Inter for the
-// mock Figma plugin panel, as Figma draws its UI in it. The airline marks in
-// the thumbnail come from the soaring-symbols package in node_modules.
+// mock Figma plugin panel, as Figma draws its UI in it, and Overpass Mono for
+// code. The airline marks come from the soaring-symbols package in
+// node_modules.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
+import { ECOSYSTEM, badge } from './ecosystem.js'
 import { ROOT, googleFont } from './fonts.js'
 
 const AIRLINES = `${ROOT}/node_modules/soaring-symbols/dist/airlines`
@@ -17,6 +19,8 @@ const FONTS = [
     ...(await googleFont('Inter', [400, 700])),
     // Penpot draws its UI in Work Sans
     ...(await googleFont('Work Sans', [400, 500, 600, 700])),
+    // The code in the Product Hunt gallery
+    ...(await googleFont('Overpass+Mono', [400])),
 ]
 
 const render = (svg, width) =>
@@ -1132,5 +1136,362 @@ write(
             ),
         ),
         PSW,
+    ),
+)
+
+// The Product Hunt launch: a 240 × 240 thumbnail and gallery images at the
+// 1270 × 760 Product Hunt asks for, rendered at 2x so they stay sharp when
+// opened. Each image says one thing about the collection, on the brand's
+// dark board with the name in the corner, and draws airline marks as they
+// are in the package, never altered.
+write('producthunt/thumbnail.png', render(markSvg('square-signal'), 240))
+
+const PH_W = 1270,
+    PH_H = 760,
+    PH_X = 64,
+    PH_R = PH_W - 64
+const CARD = '#2a3038',
+    LINE = '#38404b',
+    MUTED = '#a9aca5',
+    DIM = '#767b82'
+const esc = (s) =>
+    s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+// Overpass Mono joins ff, fi and fl, which resvg can't turn off: a zero-width
+// non-joiner keeps code letter for letter
+const unjoin = (s) => s.replaceAll(/f(?=[fil])/g, 'f\u200c')
+const alliance = (slug, file) =>
+    readFileSync(
+        `${ROOT}/node_modules/soaring-symbols/dist/alliances/${slug}/${file}.svg`,
+        'utf8',
+    )
+const paint = (svg, color) => svg.replaceAll(/currentColor/gi, color)
+// A rounded card, white unless told otherwise, with a mark centered in it
+const phCard = (svg, x, y, w, h, size, fill = '#ffffff') =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) * 0.16}" fill="${fill}"${fill === '#ffffff' ? '' : ` stroke="${LINE}" stroke-width="2"`}/>
+${img(svg, x + (w - size) / 2, y + (h - size) / 2, size)}`
+// A label over a section; Overpass sets its capitals 0.7em tall
+const phLabel = (label, x, y) =>
+    `<text x="${x}" y="${y}" font-size="15" font-weight="700" letter-spacing="1.5" fill="${MUTED}">${label.toUpperCase()}</text>`
+const phShot = (
+    title,
+    line,
+    body,
+) => `<svg xmlns="http://www.w3.org/2000/svg" width="${PH_W}" height="${PH_H}" viewBox="0 0 ${PH_W} ${PH_H}" font-family="Overpass">
+<rect width="${PH_W}" height="${PH_H}" fill="${DARK}"/>
+${mark.replace('<svg ', `<svg width="32" height="32" x="${PH_X}" y="48" `)}
+<text x="${PH_X + 44}" y="${64 + 0.35 * 20}" font-size="20" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
+<text x="${PH_X}" y="152" font-size="46" font-weight="800" fill="${LIGHT}">${esc(title)}</text>
+<text x="${PH_X}" y="194" font-size="22" fill="${LIGHT}" fill-opacity="0.72">${esc(line)}</text>
+${body}
+</svg>`
+const phWrite = (name, svg) =>
+    write(`producthunt/${name}.png`, render(svg, PH_W * 2))
+
+const countries = new Set(listAirlines().map((a) => a.country)).size
+
+// 1. The collection at a glance: a wall of airline icons fading into the
+// lockup and the tagline
+let phSeed = 11
+const phRand = () => (phSeed = (phSeed * 16807) % 2147483647) / 2147483647
+const wall = listAirlines().filter(
+    (a) => !a.defunct && !a.marks && a.assets.icon?.color,
+)
+for (let i = wall.length - 1; i > 0; i--) {
+    const j = Math.floor(phRand() * (i + 1))
+    ;[wall[i], wall[j]] = [wall[j], wall[i]]
+}
+const WALL_K = 84,
+    WALL_GAP = 20,
+    WALL_COLS = 12
+const wallX = (PH_W - WALL_COLS * WALL_K - (WALL_COLS - 1) * WALL_GAP) / 2
+const wallTiles = wall
+    .slice(0, WALL_COLS * 3)
+    .map((a, i) => {
+        const x = wallX + (i % WALL_COLS) * (WALL_K + WALL_GAP)
+        const y = 36 + Math.floor(i / WALL_COLS) * (WALL_K + WALL_GAP)
+
+        return phCard(asset(a.slug, 'icon'), x, y, WALL_K, WALL_K, WALL_K * 0.7)
+    })
+    .join('\n')
+const HERO_LOCKUP_H = 64,
+    HERO_LOCKUP_W = (HERO_LOCKUP_H * lockupW) / lockupH
+phWrite(
+    'gallery-1',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${PH_W}" height="${PH_H}" viewBox="0 0 ${PH_W} ${PH_H}" font-family="Overpass">
+<defs>
+  <linearGradient id="wall-fade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${DARK}" stop-opacity="0"/>
+    <stop offset="1" stop-color="${DARK}"/>
+  </linearGradient>
+</defs>
+<rect width="${PH_W}" height="${PH_H}" fill="${DARK}"/>
+${wallTiles}
+<rect y="${36 + 2 * (WALL_K + WALL_GAP) - 10}" width="${PH_W}" height="${WALL_K + 11}" fill="url(#wall-fade)"/>
+${lockup.replace('<svg ', `<svg x="${(PH_W - HERO_LOCKUP_W) / 2}" y="440" width="${HERO_LOCKUP_W}" height="${HERO_LOCKUP_H}" `)}
+<text x="${PH_W / 2}" y="600" font-size="40" font-weight="800" text-anchor="middle" fill="${LIGHT}">Airline logos, icons and tails in clean SVG</text>
+<text x="${PH_W / 2}" y="652" font-size="24" text-anchor="middle" fill="${LIGHT}" fill-opacity="0.72">${airlineCount}+ airlines from ${countries} countries, free and open source</text>
+<rect x="${PH_W / 2 - 60}" y="696" width="120" height="8" rx="4" fill="${YELLOW}"/>
+</svg>`,
+)
+
+// 2. Every version of one airline's marks: a row per type, a column per
+// background
+const VAR_LABEL_W = 170,
+    VAR_GAP = 16,
+    VAR_TOP = 258,
+    VAR_ROW = 136
+const varColW = (PH_R - PH_X - VAR_LABEL_W - 2 * VAR_GAP) / 3
+const varColX = (i) => PH_X + VAR_LABEL_W + i * (varColW + VAR_GAP)
+const VAR_COLUMNS = [
+    ['Color', '', '#ffffff'],
+    ['Mono, any color', '-mono', LIGHT],
+    ['Dark backgrounds', '-dark', '#1e1e1e'],
+]
+const varRows = [
+    ['Logo', 'logo', 210],
+    ['Stacked logo', 'logo-stacked', 124],
+    ['Icon', 'icon', 80],
+]
+    .map(([label, type, size], r) => {
+        const y = VAR_TOP + 22 + r * (VAR_ROW + 14)
+
+        return `<text x="${PH_X}" y="${y + VAR_ROW / 2 + 0.35 * 22}" font-size="22" font-weight="700" fill="${LIGHT}">${label}</text>
+${VAR_COLUMNS.map(([, suffix, fill], i) => phCard(paint(asset('vietnam-airlines', `${type}${suffix}`), DARK), varColX(i), y, varColW, VAR_ROW, size, fill)).join('\n')}`
+    })
+    .join('\n')
+phWrite(
+    'gallery-2',
+    phShot(
+        'Every mark, for every background',
+        'Logo, stacked logo and icon, in color, in one color and for dark backgrounds.',
+        `${VAR_COLUMNS.map(([label], i) => phLabel(label, varColX(i), VAR_TOP)).join('\n')}
+${varRows}`,
+    ),
+)
+
+// 3. Tails, the alliances and a logo's history
+// Six tails spread across the width, and the alliances' gap below them
+const TAIL_K = 140,
+    TAIL_STEP = (PH_R - PH_X - TAIL_K) / 5,
+    TAIL_GAP = 18
+// The tails shown, as in the intro video
+const PH_TAILS = [
+    'china-southern-airlines',
+    'eva-air',
+    'icelandair',
+    'km-malta-airlines',
+    'royal-air-maroc',
+    'tarom',
+]
+const tailRow = PH_TAILS.map((slug, i) =>
+    phCard(
+        asset(slug, 'tail'),
+        PH_X + i * TAIL_STEP,
+        282,
+        TAIL_K,
+        TAIL_K,
+        TAIL_K * 0.72,
+    ),
+).join('\n')
+const ALLY_K = 118
+const allyRow = ['star-alliance', 'oneworld', 'skyteam']
+    .map((slug, i) =>
+        phCard(
+            alliance(slug, 'icon'),
+            PH_X + i * (ALLY_K + TAIL_GAP),
+            496,
+            ALLY_K,
+            ALLY_K,
+            ALLY_K * 0.68,
+        ),
+    )
+    .join('\n')
+// Korean Air's 1984 logo and the one it took in 2025, each clipped to its
+// card, as a logo's square box is mostly empty above and below
+const HIST_X = PH_X + 3 * ALLY_K + 2 * TAIL_GAP + 72,
+    HIST_W = 300,
+    HIST_ARROW = 64
+const histCard = (
+    svg,
+    x,
+    caption,
+    id,
+) => `<clipPath id="${id}"><rect x="${x}" y="496" width="${HIST_W}" height="${ALLY_K}" rx="19"/></clipPath>
+<rect x="${x}" y="496" width="${HIST_W}" height="${ALLY_K}" rx="19" fill="#ffffff"/>
+<g clip-path="url(#${id})">${img(svg, x + (HIST_W - 230) / 2, 496 + (ALLY_K - 230) / 2, 230)}</g>
+<text x="${x + HIST_W / 2}" y="${496 + ALLY_K + 36}" font-size="20" font-weight="700" text-anchor="middle" fill="${MUTED}">${caption}</text>`
+const korean = listAirlines().find((a) => a.slug === 'korean-air')
+const oldKorean = readFileSync(
+    `${AIRLINES}/korean-air/history/${korean.history[0].since}/logo.svg`,
+    'utf8',
+)
+phWrite(
+    'gallery-3',
+    phShot(
+        'Tails, alliances and logo history',
+        'Liveries, the alliance marks, and earlier logos by the year each came in.',
+        `${phLabel('Tails', PH_X, 262)}
+${tailRow}
+${phLabel('Alliances', PH_X, 476)}
+${allyRow}
+${phLabel('Logo history', HIST_X, 476)}
+${histCard(oldKorean, HIST_X, korean.history[0].since, 'hist-old')}
+<path d="M ${HIST_X + HIST_W + 16} ${496 + ALLY_K / 2} h ${HIST_ARROW - 32} m -10 -10 l 10 10 l -10 10" fill="none" stroke="${YELLOW}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+${histCard(asset('korean-air', 'logo'), HIST_X + HIST_W + HIST_ARROW, `Since ${korean.branding.since}`, 'hist-new')}`,
+    ),
+)
+
+// 4. The npm package and the framework components: code beside what it
+// renders. A line is [text, color] parts.
+const P = LIGHT,
+    S = '#a5d6a7',
+    K = YELLOW
+const codeCard = (x, y, w, h, lines, size = 17) => {
+    const body = lines
+        .map(
+            (parts, i) =>
+                `<text x="${x + 28}" y="${y + 52 + i * size * 1.75}" font-family="Overpass Mono" font-size="${size}" xml:space="preserve">${parts.map(([t, c]) => `<tspan fill="${c}">${esc(unjoin(t))}</tspan>`).join('')}</text>`,
+        )
+        .join('\n')
+
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="#171b21" stroke="${CARD}" stroke-width="2"/>
+${body}`
+}
+const CODE_W = (PH_R - PH_X - 24) / 2
+const npmLines = [
+    [
+        ['$ ', DIM],
+        ['npm install soaring-symbols', P],
+    ],
+    [],
+    [
+        ['import', K],
+        [' { getAirline } ', P],
+        ['from', K],
+        [" 'soaring-symbols'", S],
+    ],
+    [],
+    [
+        ['getAirline', P],
+        ['(', P],
+        ["'VN'", S],
+        [')', P],
+    ],
+    [['// {', DIM]],
+    [["//   name: 'Vietnam Airlines',", DIM]],
+    [["//   iata: 'VN', icao: 'HVN',", DIM]],
+    [["//   alliance: 'SkyTeam',", DIM]],
+    [["//   hubs: ['HAN', 'SGN'],", DIM]],
+    [["//   branding: { primary_color: '#d99e09' },", DIM]],
+    [['//   assets: { icon, logo, logo-stacked }', DIM]],
+    [['// }', DIM]],
+]
+const reactLines = [
+    [
+        ['import', K],
+        [' { AirlineLogo } ', P],
+        ['from', K],
+    ],
+    [["  '@soaring-symbols/react'", S]],
+    [],
+    [
+        ['<AirlineLogo ', P],
+        ['airline', K],
+        ['=', P],
+        ['"VN"', S],
+        [' type', K],
+        ['=', P],
+        ['"logo"', S],
+        [' />', P],
+    ],
+    [
+        ['<AirlineLogo ', P],
+        ['airline', K],
+        ['=', P],
+        ['"SQ"', S],
+        [' variant', K],
+        ['=', P],
+        ['"dark"', S],
+        [' />', P],
+    ],
+]
+const CODE_Y = 236,
+    CODE_H = 476
+const reactX = PH_X + CODE_W + 24
+// What the components render, under their code
+const PREVIEW_Y = CODE_Y + 230,
+    PREVIEW_H = CODE_H - 230 - 28,
+    PREVIEW_W = (CODE_W - 56 - 16) / 2
+phWrite(
+    'gallery-4',
+    phShot(
+        'A tiny API, and components for your framework',
+        'Look airlines up by code or name, in Node or the browser, with React, Vue or Svelte.',
+        `${codeCard(PH_X, CODE_Y, CODE_W, CODE_H, npmLines)}
+${codeCard(reactX, CODE_Y, CODE_W, CODE_H, reactLines)}
+${phCard(asset('vietnam-airlines', 'logo'), reactX + 28, PREVIEW_Y, PREVIEW_W, PREVIEW_H, 150)}
+${phCard(asset('singapore-airlines', 'icon-dark'), reactX + 28 + PREVIEW_W + 16, PREVIEW_Y, PREVIEW_W, PREVIEW_H, 110, '#1e1e1e')}`,
+    ),
+)
+
+// 5. The apps and plugins, as the website's ecosystem page lists them
+const ECO_COLS = 4,
+    ECO_GAP = 16,
+    ECO_H = 96,
+    ECO_ROW_GAP = 14
+const ecoW = (PH_R - PH_X - (ECO_COLS - 1) * ECO_GAP) / ECO_COLS
+const ecoCards = ECOSYSTEM.map(([name, kind, slug], i) => {
+    const x = PH_X + (i % ECO_COLS) * (ecoW + ECO_GAP)
+    const y = 236 + Math.floor(i / ECO_COLS) * (ECO_H + ECO_ROW_GAP)
+
+    return `<rect x="${x}" y="${y}" width="${ecoW}" height="${ECO_H}" rx="18" fill="${CARD}" stroke="${LINE}" stroke-width="2"/>
+${badge(slug, x + 20, y + (ECO_H - 56) / 2, 56, DARK)}
+<text x="${x + 92}" y="${y + 42}" font-size="21" font-weight="700" fill="${LIGHT}">${esc(name)}</text>
+<text x="${x + 92}" y="${y + 70}" font-size="16" fill="${MUTED}">${esc(kind)}</text>`
+}).join('\n')
+phWrite(
+    'gallery-5',
+    phShot(
+        'Right where you design and build',
+        'npm, a CDN, an image API, and apps and plugins for the tools you already use.',
+        ecoCards,
+    ),
+)
+
+// 6. The image API: one URL, and the same mark in any color, then marks
+// found by any code
+const API_COLORS = ['ffc20e', 'ecebe4', 'd99e09', '0a84ff', 'ff5f57', '34c759']
+const API_K = (PH_R - PH_X - 5 * 16) / 6
+const apiColors = API_COLORS.map((hex, i) => {
+    const x = PH_X + i * (API_K + 16)
+
+    return `${phCard(paint(asset('vietnam-airlines', 'icon-mono'), `#${hex}`), x, 336, API_K, 120, 80, '#171b21')}
+<text x="${x + API_K / 2}" y="486" font-family="Overpass Mono" font-size="15" text-anchor="middle" fill="${MUTED}">${unjoin(`color=${hex}`)}</text>`
+}).join('\n')
+const API_CODES = [
+    ['SQ', 'singapore-airlines'],
+    ['QFA', 'qantas'],
+    ['LH', 'lufthansa'],
+    ['EK', 'emirates'],
+    ['cathay-pacific', 'cathay-pacific'],
+    ['AF', 'air-france'],
+]
+const apiCodes = API_CODES.map(([code, slug], i) => {
+    const x = PH_X + i * (API_K + 16)
+
+    return `${phCard(asset(slug, 'icon'), x, 556, API_K, 120, 80)}
+<text x="${x + API_K / 2}" y="706" font-family="Overpass Mono" font-size="15" text-anchor="middle" fill="${MUTED}">${unjoin(`/${code}/icon.png`)}</text>`
+}).join('\n')
+phWrite(
+    'gallery-6',
+    phShot(
+        'A free image API, no key needed',
+        'Any mark as SVG or PNG, at any size, with one-color marks in any color.',
+        `<rect x="${PH_X}" y="232" width="${PH_R - PH_X}" height="52" rx="14" fill="#171b21" stroke="${CARD}" stroke-width="2"/>
+<text x="${PH_X + 24}" y="${258 + 0.35 * 19}" font-family="Overpass Mono" font-size="19" xml:space="preserve"><tspan fill="${YELLOW}">GET  </tspan><tspan fill="${LIGHT}">soaringsymbols.org/api/airlines/VN/icon-mono.png</tspan><tspan fill="${S}">${unjoin('?color=ffc20e')}&amp;size=256</tspan></text>
+${phLabel('Any color', PH_X, 322)}
+${apiColors}
+${phLabel('By IATA or ICAO code, slug or name', PH_X, 542)}
+${apiCodes}`,
     ),
 )

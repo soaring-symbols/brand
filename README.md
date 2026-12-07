@@ -53,6 +53,8 @@ The lockups pair the mark with the name in Overpass ExtraBold, outlined, cropped
 | `web/apple-touch-icon.png` | 180×180 | The [website](https://github.com/soaring-symbols/website)'s home screen icon on iPhone and iPad |
 | `web/icon-{192,512}.png` | 192, 512 | The website's web app manifest icons, `purpose: "any"` |
 | `web/icon-maskable-{192,512}.png` | 192, 512 | The same, `purpose: "maskable"`: the tiles shrunk to fit Android's 80% safe zone |
+| `producthunt/thumbnail.png` | 240×240 | The Product Hunt post's thumbnail, uploaded by hand with the text in `producthunt/LISTING.md` |
+| `producthunt/gallery-*.png` | 2540×1520 | The launch's gallery, at 2x Product Hunt's 1270×760, uploaded by hand: the collection, an airline's mark variants, tails, alliances and logo history, the npm API and components, the apps and plugins, the image API |
 
 The website's favicon and social cards are drawn in the [website repo](https://github.com/soaring-symbols/website) itself; its home screen and manifest icons come from `web/`.
 
