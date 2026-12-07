@@ -73,6 +73,16 @@ npm run render
 
 `scripts/render.js` renders every file in `exports/` with resvg. Fonts are downloaded from Google Fonts on the first run and cached in `node_modules/.cache/brand`. The airline marks in the Figma and Framer images come from the `soaring-symbols` package.
 
+## Intro video
+
+A 29.5-second intro to the project, under the 30 seconds many sites allow, 1920×1080 at 30 fps, for social posts: the stacked lockup, a wall of airline icons, one airline's mark variants, tails, alliances, the npm API, the ecosystem and the wide lockup. Its music is synthesized by the script, so it carries no third-party rights. It needs macOS, since it encodes with AVFoundation through Swift and `afconvert`:
+
+```bash
+npm run video -- ~/Downloads/soaring-symbols-intro.mp4
+```
+
+Without a path it writes `node_modules/.cache/brand/video/intro.mp4`. The numbers and marks come from the installed `soaring-symbols` package, so update it first (`npm install -D soaring-symbols@latest`) to show the latest release. The video is not committed.
+
 ## License
 
 The Soaring Symbols name and mark, and every file in `marks/` and `exports/`, are © 2026 Anh Thang, all rights reserved. They are not licensed for reuse: you may show them unchanged only to refer or link to the Soaring Symbols project and its integrations. The airline marks in the Figma and Framer images belong to their owners (see the package's [Disclaimer](https://github.com/soaring-symbols/soaring-symbols/blob/main/DISCLAIMER.md)), and Overpass is licensed under the SIL Open Font License 1.1.

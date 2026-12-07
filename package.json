@@ -7,7 +7,8 @@
     "render": "node scripts/render.js",
     "marks": "node scripts/marks.js",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "video": "node scripts/video/index.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -17,6 +18,7 @@
     "fontkitten": "^1.0.3",
     "globals": "^17.14.0",
     "prettier": "^3.9.10",
-    "soaring-symbols": "^0.6.1"
+    "simple-icons": "^16.40.0",
+    "soaring-symbols": "^0.6.3"
   }
 }
