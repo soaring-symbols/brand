@@ -11,7 +11,7 @@ The Soaring Symbols project's own brand mark (not airline logos, which live in [
 - `scripts/fonts.js` — downloads Google Fonts into `node_modules/.cache/brand`, for both scripts.
 - `scripts/render.js` — renders `exports/` with `@resvg/resvg-js`: the icons from the marks and each plugin's store images (the table below; a comment above each set in the script says what its store asks for), drawn in the script itself (the plugins' panels share one layout, so `panelDetail` and `panelList` draw all of them, each in its app's colors) with airline SVGs from the `soaring-symbols` package and fonts (Overpass, plus Inter for the mock plugin panels and Work Sans for Penpot's) fetched from Google Fonts into `node_modules/.cache/brand`.
 - `scripts/ecosystem.js` — the apps and plugins (`ECOSYSTEM`, each with its logo from the `simple-icons` package) and `badge`, which draws one as an app icon, for the intro video and the Product Hunt gallery: keep the list in step with the website's `app/data/ecosystem.ts`.
-- `scripts/video/` — the intro video for social posts (`index.js`): scenes drawn as SVG and rendered with `@resvg/resvg-js`, airline marks and counts from the installed `soaring-symbols` package, music synthesized by `music.js`, then `encode.swift` (frames to H.264) and `mux.swift` (adds the music) with AVFoundation, so macOS only. The video is not committed.
+- `scripts/video/` — the intro video for social posts (`index.js`): scenes drawn as SVG and rendered with `@resvg/resvg-js`, airline marks and counts from the installed `soaring-symbols` package, music synthesized by `music.js` (one function per track in `TRACKS`, each on the same 120 BPM grid so scene changes land on a beat), then `encode.swift` (frames to H.264) and `mux.swift` (adds the music) with AVFoundation, so macOS only. The video is not committed.
 - `exports/` — the rendered PNGs, committed. Never edit them by hand; run `npm run render`.
 
 ## Who uses what
@@ -43,7 +43,7 @@ The store images show the plugins' UI, so update them when a plugin's look or fe
 | :--- | :--- |
 | `npm run marks` | Write the `icon*.svg` marks and the `logo*.svg` lockups in `marks/`. |
 | `npm run render` | Render every file in `exports/`. |
-| `npm run video` | Render the intro video (macOS); `-- <out.mp4>` picks where. |
+| `npm run video` | Render the intro video (macOS); `-- <out.mp4>` picks where, `--music=drive` the other track. |
 | `npm run lint` | ESLint, then Prettier in check mode. |
 | `npm run format` | Prettier. |
 

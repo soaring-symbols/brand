@@ -13,12 +13,12 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@resvg/resvg-js": "^2.6.2",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "fontkitten": "^1.0.3",
-    "globals": "^17.14.0",
-    "prettier": "^3.9.10",
-    "simple-icons": "^16.40.0",
-    "soaring-symbols": "^0.6.3"
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "simple-icons": "^16.41.0",
+    "soaring-symbols": "^0.6.6"
   }
 }

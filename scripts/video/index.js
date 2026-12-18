@@ -2,9 +2,10 @@
 // resvg, the airline marks from the `soaring-symbols` package, the music
 // from music.js, then encoded and muxed with AVFoundation (macOS only).
 //
-//     npm run video [-- <out.mp4>]
+//     npm run video [-- <out.mp4>] [--music=bright|drive]
 //
-// Without a path it writes node_modules/.cache/brand/video/intro.mp4.
+// Without a path it writes node_modules/.cache/brand/video/intro.mp4; the
+// music is `bright` unless `--music` picks another track from music.js.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -13,7 +14,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { listAirlines } from 'soaring-symbols'
 import { ECOSYSTEM, badge as appBadge } from '../ecosystem.js'
 import { ROOT, googleFont } from '../fonts.js'
-import { writeMusic } from './music.js'
+import { TRACKS, writeMusic } from './music.js'
 
 const W = 1920
 const H = 1080
@@ -33,7 +34,16 @@ const SCENES = {
 const END = 29.5
 
 const WORK = `${ROOT}/node_modules/.cache/brand/video`
-const OUT = resolve(process.argv[2] ?? `${WORK}/intro.mp4`)
+const args = process.argv.slice(2)
+const OUT = resolve(
+    args.find((a) => !a.startsWith('--')) ?? `${WORK}/intro.mp4`,
+)
+const MUSIC = args.find((a) => a.startsWith('--music='))?.slice(8) ?? 'bright'
+if (!TRACKS[MUSIC]) {
+    throw new Error(
+        `Unknown --music=${MUSIC}: pick ${Object.keys(TRACKS).join(' or ')}`,
+    )
+}
 const DIST = dirname(fileURLToPath(import.meta.resolve('soaring-symbols')))
 
 // Brand palette: Board behind, Paper text, Signal yellow as the one accent.
@@ -71,12 +81,23 @@ const drift = icons.slice(0, 18).map((u) => ({
     o: 0.05 + rand() * 0.06,
 }))
 // Six tails, the ones the Product Hunt gallery shows
+// Two rows of tails, from every region.
 const tails = [
+    'singapore-airlines',
     'china-southern-airlines',
+    'lufthansa',
+    'air-canada',
     'eva-air',
+    'turkish-airlines',
     'icelandair',
+    'air-new-zealand',
+    'thai-airways-international',
     'km-malta-airlines',
+    'ethiopian-airlines',
+    'cathay-pacific',
     'royal-air-maroc',
+    'aer-lingus',
+    'korean-air',
     'tarom',
 ].map((slug) => mark(slug, 'tail'))
 // Every airline with each mark, defunct and shared ones too, as the website's
@@ -258,18 +279,23 @@ const sceneVariants = (t, a) => {
 }
 
 const sceneTails = (t, a) => {
-    const size = 200
-    const gap = 40
-    const x0 = (W - tails.length * size - (tails.length - 1) * gap) / 2
+    const cols = 8
+    const size = 160
+    const gap = 28
+    const x0 = (W - cols * size - (cols - 1) * gap) / 2
     let s = title(t, a, 'Logos, icons and tails')
     tails.forEach((u, i) => {
-        const p = easeOut((t - a - 0.3 - i * 0.12) / 0.8)
-        const x = x0 + i * (size + gap) + (1 - p) * 200
-        s += `<g opacity="${p}"><rect x="${x}" y="400" width="${size}" height="${size}" rx="36" fill="#ffffff"/>${img(u, x + 22, 422, size - 44, size - 44)}</g>`
+        const c = i % cols
+        const r = Math.floor(i / cols)
+        const p = easeOut((t - a - 0.3 - (c + r) * 0.08) / 0.7)
+        const x = x0 + c * (size + gap) + (1 - p) * 160
+        const y = 345 + r * (size + gap)
+        const pad = size * 0.11
+        s += `<g opacity="${p}"><rect x="${x}" y="${y}" width="${size}" height="${size}" rx="30" fill="#ffffff"/>${img(u, x + pad, y + pad, size - 2 * pad, size - 2 * pad)}</g>`
     })
     s += text(
         W / 2,
-        760,
+        800,
         'Clean, optimized SVG: viewBox 0 0 24 24, role="img", hex colors, no transforms',
         {
             size: 34,
@@ -473,7 +499,7 @@ for (let f = 0; f < count; f++) {
 }
 console.log(`\rframes ${count}/${count}`)
 
-writeMusic(`${WORK}/music.wav`, END, SCENES.outro, SCENES.wall)
+writeMusic(`${WORK}/music.wav`, END, SCENES.outro, SCENES.wall, MUSIC)
 const run = (cmd, ...args) => execFileSync(cmd, args, { stdio: 'inherit' })
 run(
     'afconvert',
