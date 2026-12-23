@@ -41,6 +41,9 @@ const SQUARE = { w: 204, h: 344, r: 20 }
 // where they sit too far in for the disc's boards, and the even space on both
 // sides of each (122), where they drift apart
 const CIRCLE = { ring: APP.gap, r: 16, offset: 116 }
+// The space around the square's boards in its one-color version, which has no
+// background to stand on
+const SQUARE_MONO = { margin: 26 }
 // The rounded app icon: the square one shrunk into its own margin
 const ROUNDED = { size: 464, r: 104 }
 
@@ -320,3 +323,21 @@ for (const [shape, background, boards] of [
         onDark(boards),
     )
 }
+
+// The square's boards alone in one color, as icon-mono.svg is made, cropped to
+// a square around them
+const [left, top] = [half - APP.gap / 2 - SQUARE.w, half - SQUARE.h / 2]
+const edge = left - SQUARE_MONO.margin
+startBox(edge, edge, FRAME - edge, FRAME - edge)
+write(
+    'square-mono.svg',
+    mono(
+        [left, half + APP.gap / 2]
+            .map(
+                (x) =>
+                    roundedRect(x, top, SQUARE.w, SQUARE.h, SQUARE.r) +
+                    letterAt(x + SQUARE.w / 2, 1),
+            )
+            .join(''),
+    ),
+)
