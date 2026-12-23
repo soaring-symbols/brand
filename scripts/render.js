@@ -732,7 +732,7 @@ const webflowDemoPage = (w, h) => {
     <tspan x="${cx}" y="224">ready for your site</tspan>
   </text>
   <text font-size="14" fill="#b5b6b0">
-    <tspan x="${cx}" y="264">Search ${airlineCount}+ airlines and the airline alliances by name or code,</tspan>
+    <tspan x="${cx}" y="264">Search airlines and their alliances by name or code,</tspan>
     <tspan x="${cx}" y="286">then drop their logos onto your page as crisp SVG images.</tspan>
   </text>
   <rect x="${buttonsX}" y="314" width="${primaryW}" height="40" rx="20" fill="${YELLOW}"/>
@@ -814,7 +814,7 @@ write(
     'webflow/screenshot-search.png',
     render(
         webflowShot({
-            title: `Search ${airlineCount}+ airlines`,
+            title: 'Search airlines and alliances',
             lines: [
                 'By name, IATA or ICAO code, callsign or',
                 'slug, plus oneworld, SkyTeam and',
@@ -999,8 +999,8 @@ write(
         miroShot(
             await panelList(MIRO),
             miroText(
-                `Search ${airlineCount}+ airlines`,
-                'By name or code, plus the airline alliances.',
+                'Search airlines and alliances',
+                'By name, IATA or ICAO code.',
                 MSH / 2 - 10,
             ),
         ),
@@ -1114,7 +1114,7 @@ ${mark.replace('<svg ', '<svg width="48" height="48" x="96" y="80" ')}
   <tspan x="96" y="348">right in Penpot.</tspan>
 </text>
 <text font-size="28" fill="${LIGHT}" fill-opacity="0.72">
-  <tspan x="96" y="428">Search ${airlineCount}+ airlines by name or code, then insert</tspan>
+  <tspan x="96" y="428">Search airlines by name or code, then insert</tspan>
   <tspan x="96" y="468">a logo, icon or tail as vector layers.</tspan>
 </text>
 <rect x="96" y="520" width="136" height="10" rx="5" fill="${YELLOW}"/>
@@ -1141,8 +1141,8 @@ write(
             PENPOT_DARK,
             await panelList(PENPOT_DARK),
             penpotText(
-                `Search ${airlineCount}+ airlines`,
-                'By name or code, plus the airline alliances.',
+                'Search airlines and alliances',
+                'By name, IATA or ICAO code.',
                 PSH / 2 - 10,
             ),
         ),
