@@ -1,10 +1,12 @@
-// Writes the icons and the lockups in marks/ from square-signal.svg:
+// Writes the marks in marks/ from the tiles of icon.svg:
 //   npm run marks
-// Each copies the tiles of square-signal.svg as they are, at the same
-// coordinates, and crops with its viewBox, so a change to the tiles goes
-// there first and reaches these files on the next run. The name is Overpass
-// ExtraBold outlined, from Google Fonts (see fonts.js), so the files need no
-// font. Change the sizes and spacing below, then run it again.
+// The other icons and the lockups copy those tiles as they are, at the same
+// coordinates, and crop with their viewBox, so a change to the tiles goes to
+// icon.svg first and reaches these files on the next run. The app icons
+// (square-*, rounded-*, circle-*) draw their own larger boards around the same
+// letter, sized below. The name is Overpass ExtraBold outlined, from Google
+// Fonts (see fonts.js), so the files need no font. Change the sizes and
+// spacing below, then run it again.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { create } from 'fontkitten'
 import { ROOT, googleFont } from './fonts.js'
@@ -16,17 +18,35 @@ const BOARD = '#1f242b'
 const PAPER = '#ecebe4'
 const MONO = '#000000'
 
-// The tiles in square-*.svg
+// The tiles in icon.svg
 const TILES = { x0: 65, x1: 447, y0: 127, y1: 385, w: 184, h: 258, r: 18 }
 
 // On dark, the flaps a step lighter so they stand off the background, as the
 // website's in dark mode: #38404b, and 12% darker below. The letters and the
 // hinge stay as they are; signal yellow is kept for the app icons'
-// background (square-signal.svg, rounded-signal.svg)
+// background (the *-signal.svg files)
 const DARK = {
     '#2b3139': '#38404b', // flap top
     '#262b32': '#313842', // flap bottom
 }
+
+// The app icons, in a 512 frame: two boards a gap apart, with the letters the
+// same size in the square and the circle. The square's boards keep the frame's
+// color around them; the circle's are the two halves of a disc, in a ring as
+// wide as the gap, for avatars cropped to a circle.
+const FRAME = 512
+const APP = { letter: 200, gap: 16, hinge: 7 }
+const SQUARE = { w: 204, h: 344, r: 20 }
+// The letters' distance from the middle of the frame: between the square's (110),
+// where they sit too far in for the disc's boards, and the even space on both
+// sides of each (122), where they drift apart
+const CIRCLE = { ring: APP.gap, r: 16, offset: 116 }
+// The rounded app icon: the square one shrunk into its own margin
+const ROUNDED = { size: 464, r: 104 }
+
+const SIGNAL = '#ffc20e'
+const FLAPS = { top: '#2b3139', bottom: '#262b32' }
+const HINGE = '#13161a'
 
 // The name: caps 150 high beside the tiles, centred on them and 110 after
 // them; 120 high under them, 100 below and centred
@@ -40,7 +60,7 @@ const TRACKING = -0.025
 const [overpass] = await googleFont('Overpass', [800])
 const font = create(readFileSync(overpass))
 
-const source = readFileSync(`${MARKS}/square-signal.svg`, 'utf8').split('\n')
+const source = readFileSync(`${MARKS}/icon.svg`, 'utf8').split('\n')
 const tiles = source
     .slice(
         source.findIndex((line) => line.includes('<clipPath')),
@@ -48,6 +68,17 @@ const tiles = source
     )
     .join('\n')
 const letters = [...tiles.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
+
+// The first letter's middle and height, from the ends of its curves
+const LETTER = (() => {
+    const numbers = letters[0].match(/-?[\d.]+/g).map(Number)
+    const xs = numbers.filter((_, i) => i % 2 === 0)
+    const ys = numbers.filter((_, i) => i % 2 === 1)
+    const [x0, x1] = [Math.min(...xs), Math.max(...xs)]
+    const [y0, y1] = [Math.min(...ys), Math.max(...ys)]
+
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, h: y1 - y0 }
+})()
 
 const fixed = (n) => n.toFixed(2)
 const trim = (n) => String(Math.round(n * 100) / 100)
@@ -110,10 +141,12 @@ const monoTiles = [TILES.x0, TILES.x1 - TILES.w]
     )
     .join('')
 
-const darkTiles = tiles.replace(
-    /fill="(#[0-9a-f]{6})"/g,
-    (_, hex) => `fill="${DARK[hex] ?? hex}"`,
-)
+const onDark = (svg) =>
+    svg.replace(
+        /fill="(#[0-9a-f]{6})"/g,
+        (_, hex) => `fill="${DARK[hex] ?? hex}"`,
+    )
+const darkTiles = onDark(tiles)
 const name = (d, fill) => `  <path d="${d}" fill="${fill}"/>`
 const mono = (d) => `  <path d="${d}" fill="${MONO}" fill-rule="evenodd"/>`
 
@@ -130,6 +163,90 @@ ${lines.join('\n')}
 `,
     )
     console.log(`marks/${file}`)
+}
+
+// The app icons. Every number is worked out here rather than left to a
+// transform, so the files stay plain.
+const half = FRAME / 2
+
+// The letter, centred on x and the middle of the frame, for icons drawn at
+// `scale`
+const letterAt = (x, scale) => {
+    const k = (APP.letter * scale) / LETTER.h
+    let isX = false
+
+    return letters[0].replace(/-?[\d.]+/g, (n) => {
+        isX = !isX
+
+        return fixed(isX ? x + (n - LETTER.x) * k : half + (n - LETTER.y) * k)
+    })
+}
+
+// One board: its shape as a clip path, over the two flaps, letter and hinge
+const board = (id, shape, { x, y, w, h }, letterX, scale = 1) => {
+    const hinge = APP.hinge * scale
+    const rect = (top, height, fill) =>
+        `      <rect x="${trim(x)}" y="${trim(top)}" width="${trim(w)}" height="${trim(height)}" fill="${fill}"/>`
+
+    return `    <clipPath id="${id}">${shape}</clipPath>
+    <g clip-path="url(#${id})">
+${rect(y, h / 2, FLAPS.top)}
+${rect(half, h / 2, FLAPS.bottom)}
+      <path d="${letterAt(letterX, scale)}" fill="${PAPER}"/>
+${rect(half - hinge / 2, hinge, HINGE)}
+    </g>`
+}
+
+const squareBoards = (scale = 1) => {
+    const [w, h, r, gap] = [SQUARE.w, SQUARE.h, SQUARE.r, APP.gap].map(
+        (n) => n * scale,
+    )
+
+    return [half - gap / 2 - w, half + gap / 2]
+        .map((x, i) => {
+            const y = half - h / 2
+
+            return board(
+                `f${i}`,
+                `<rect x="${trim(x)}" y="${trim(y)}" width="${trim(w)}" height="${trim(h)}" rx="${trim(r)}"/>`,
+                { x, y, w, h },
+                x + w / 2,
+                scale,
+            )
+        })
+        .join('\n')
+}
+
+// Half a disc on either side of the gap, its two corners rounded by arcs that
+// touch the straight edge and the disc's
+const circleBoards = () => {
+    const R = half - CIRCLE.ring
+    const { r } = CIRCLE
+    const edge = APP.gap / 2
+    const cy = Math.sqrt((R - r) ** 2 - (edge + r) ** 2)
+    const k = R / (R - r)
+
+    return [-1, 1]
+        .map((side, i) => {
+            const at = (x, y) => `${trim(half + side * x)} ${trim(half + y)}`
+            const sweep = side > 0 ? 1 : 0
+            const arc = (radius, x, y) =>
+                `A${radius} ${radius} 0 0 ${sweep} ${at(x, y)}`
+            const d = `M${at(edge, -cy)}${arc(r, (edge + r) * k, -cy * k)}${arc(R, (edge + r) * k, cy * k)}${arc(r, edge, cy)}Z`
+
+            return board(
+                `f${i}`,
+                `<path d="${d}"/>`,
+                {
+                    x: side > 0 ? half + edge : half - R,
+                    y: half - R,
+                    w: R - edge,
+                    h: 2 * R,
+                },
+                half + side * CIRCLE.offset,
+            )
+        })
+        .join('\n')
 }
 
 const onTiles = () => startBox(TILES.x0, TILES.y0, TILES.x1, TILES.y1)
@@ -184,3 +301,22 @@ write(
     'logo-stacked-mono.svg',
     mono(monoTiles + outline(STACKED.cap, centre, under(TILES.y1), true)),
 )
+
+// The app icons, on signal yellow and on departure-board dark
+const frame = `<rect width="${FRAME}" height="${FRAME}" fill="${SIGNAL}"/>`
+const margin = (FRAME - ROUNDED.size) / 2
+const roundedFrame = `<rect x="${margin}" y="${margin}" width="${ROUNDED.size}" height="${ROUNDED.size}" rx="${ROUNDED.r}" fill="${SIGNAL}"/>`
+for (const [shape, background, boards] of [
+    ['square', frame, squareBoards()],
+    ['rounded', roundedFrame, squareBoards(ROUNDED.size / FRAME)],
+    ['circle', frame, circleBoards()],
+]) {
+    startBox(0, 0, FRAME, FRAME)
+    write(`${shape}-signal.svg`, `  ${background}`, boards)
+    startBox(0, 0, FRAME, FRAME)
+    write(
+        `${shape}-board.svg`,
+        `  ${background.replace(SIGNAL, BOARD)}`,
+        onDark(boards),
+    )
+}

@@ -43,33 +43,57 @@ const write = (path, png) => {
 
 const markSvg = (name) => readFileSync(`${ROOT}/marks/${name}.svg`, 'utf8')
 
-// Icons: the square marks fill the frame, for places that crop or round the
-// corners themselves (GitHub, Figma, Webflow); the rounded ones carry their own
-// corners and margin (Raycast, Sketch)
-for (const variant of ['signal', 'board']) {
-    write(
-        `github/avatar-${variant}.png`,
-        render(markSvg(`square-${variant}`), 512),
-    )
-    write(
-        `raycast/icon-${variant}.png`,
-        render(markSvg(`rounded-${variant}`), 512),
+// Icons, each in a square and a circle version. The one its place uses keeps the
+// plain name, which the integrations copy; the other is an alternate with its
+// shape as a suffix. The marks fill the frame, for places that crop or round
+// the corners themselves; a place that shows the file as it is (`asIs`) gets
+// the rounded mark, with its own corners and margin, and a circle on
+// transparent.
+const OTHER = { square: 'circle', circle: 'square' }
+
+const iconSvg = (shape, variant, asIs) => {
+    if (!asIs) return markSvg(`${shape}-${variant}`)
+    if (shape === 'square') return markSvg(`rounded-${variant}`)
+
+    return markSvg(`circle-${variant}`).replace(
+        /<rect width="512" height="512"/,
+        '<circle cx="256" cy="256" r="256"',
     )
 }
-write('figma/icon.png', render(markSvg('square-signal'), 128))
+
+const writeIcon = (
+    path,
+    size,
+    { shape = 'square', variant = 'signal', asIs = false } = {},
+) => {
+    write(`${path}.png`, render(iconSvg(shape, variant, asIs), size))
+    write(
+        `${path}-${OTHER[shape]}.png`,
+        render(iconSvg(OTHER[shape], variant, asIs), size),
+    )
+}
+
+for (const variant of ['signal', 'board']) {
+    writeIcon(`github/avatar-${variant}`, 512, { variant })
+    writeIcon(`raycast/icon-${variant}`, 512, { variant, asIs: true })
+    // Social profiles crop avatars to a circle
+    writeIcon(`social/avatar-${variant}`, 512, { variant, shape: 'circle' })
+}
+// Figma Community crops plugin icons to a circle
+writeIcon('figma/icon', 128, { shape: 'circle' })
 // The app icon in the Webflow app's settings, which asks for 256×256
-write('webflow/icon.png', render(markSvg('square-signal'), 256))
+writeIcon('webflow/icon', 256)
 // The Sketch plugin's icon (the manifest's icon), shown as it is in Sketch's
-// Plugins settings beside macOS-style icons, so the rounded mark, at 256 for
-// Retina screens
-write('sketch/icon.png', render(markSvg('rounded-signal'), 256))
+// Plugins settings beside macOS-style icons, at 256 for Retina screens
+writeIcon('sketch/icon', 256, { asIs: true })
 
 // Web icons for the website: the square mark for iOS home screens and the
 // manifest's "any" icons, and a maskable one for Android, which masks icons
 // to shapes as small as a circle 80% of the icon wide. The square tiles reach
 // past that circle, so the maskable mark shrinks them about the center until
-// every tile, corners included, fits inside it.
-const MASKABLE_SCALE = 0.85
+// every tile, corners included, fits inside it. These two have no circle
+// version, as the system masks them; the "any" icons, shown as they are, do.
+const MASKABLE_SCALE = 0.77
 
 const maskable = (svg) => {
     const tiles = [
@@ -112,6 +136,10 @@ const webMark = markSvg('square-signal')
 write('web/apple-touch-icon.png', render(webMark, 180))
 for (const width of [192, 512]) {
     write(`web/icon-${width}.png`, render(webMark, width))
+    write(
+        `web/icon-circle-${width}.png`,
+        render(iconSvg('circle', 'signal', true), width),
+    )
     write(`web/icon-maskable-${width}.png`, render(maskable(webMark), width))
 }
 
@@ -126,6 +154,17 @@ const img = (svg, x, y, w, h = w) =>
 const DARK = '#1f242b',
     LIGHT = '#ecebe4',
     YELLOW = '#ffc20e'
+
+// The background of every plugin's store images: the brand's dark board, or its
+// paper, under a dot grid like a design tool's canvas. The grid is 24 apart in
+// an image about 1280 wide; `scale` keeps it looking the same in larger ones.
+const canvas = (w, h, { fill = DARK, scale = 1 } = {}) => {
+    const step = 24 * scale
+
+    return `<defs><pattern id="canvas-dots" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><circle cx="${step / 2}" cy="${step / 2}" r="${1.2 * scale}" fill="${fill === DARK ? LIGHT : DARK}" fill-opacity="0.12"/></pattern></defs>
+<rect width="${w}" height="${h}" fill="${fill}"/>
+<rect width="${w}" height="${h}" fill="url(#canvas-dots)"/>`
+}
 
 // A tile being dragged out of the panel, with the pointer on it
 const TX = 760,
@@ -418,7 +457,7 @@ const figmaPanel = `<defs>
 </g>`
 
 const thumb = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Overpass">
-<rect width="1920" height="1080" fill="${DARK}"/>
+${canvas(1920, 1080, { scale: 1.5 })}
 <g>${brandMark}</g>
 <text x="196" y="150.6" font-size="36" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
 <text font-size="92" font-weight="800" fill="${LIGHT}">
@@ -445,13 +484,13 @@ const screenshot = (t, body, background) => {
         y = (1200 - FH * scale) / 2
 
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
-<rect width="1600" height="1200" fill="${background}"/>
+${canvas(1600, 1200, { fill: background, scale: 1.25 })}
 <g transform="translate(${x} ${y}) scale(${scale})">${framerWindow(t, body)}</g>
 </svg>`
 }
 
 const { light, dark } = FRAMER_THEMES
-write('framer/icon.png', render(markSvg('square-signal'), 128))
+writeIcon('framer/icon', 128)
 write(
     'framer/screenshot-marks-light.png',
     render(
@@ -484,7 +523,7 @@ write(
 // out of it onto marks already placed on the canvas (both moved down a
 // little from the Figma thumbnail's places, for the taller frame)
 const framerThumb = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" font-family="Overpass">
-<rect width="1600" height="1200" fill="${DARK}"/>
+${canvas(1600, 1200, { scale: 1.25 })}
 <g>${brandMark}</g>
 <text x="196" y="150.6" font-size="36" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
 <text font-size="84" font-weight="800" fill="${LIGHT}">
@@ -530,7 +569,7 @@ const posterGroup = (slugs, left) =>
         .join('\n')
 
 const poster = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="400" viewBox="0 0 2400 400">
-<rect width="2400" height="400" fill="${DARK}"/>
+${canvas(2400, 400, { scale: 1.25 })}
 ${posterGroup(['qantas', 'lufthansa', 'singapore-airlines'], lockupX - POSTER_MARGIN - groupW)}
 ${lockup.replace('<svg ', `<svg x="${lockupX}" y="${(400 - LOCKUP_H) / 2}" width="${LOCKUP_W}" height="${LOCKUP_H}" `)}
 ${posterGroup(['vietnam-airlines', 'air-france', 'cathay-pacific'], lockupX + LOCKUP_W + POSTER_MARGIN)}
@@ -544,7 +583,7 @@ write('framer/poster.png', render(poster, 2400))
 // pixels, in the Designer's dark panel colors, under the Designer's
 // extension title bar), beside a headline, and one shows a page with a mark
 // just inserted into the selected element.
-write('webflow/logo.png', render(markSvg('square-signal'), 900))
+writeIcon('webflow/logo', 900)
 
 // The panel's colors in the Designer's dark and light appearances, as
 // src/index.html in soaring-symbols/webflow sets them
@@ -735,7 +774,7 @@ const webflowShot = ({ title, lines, body, page, theme = WF }) => {
         : text(80, 330, 600)
 
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" font-family="Overpass">
-<rect width="${SW}" height="${SH}" fill="${light ? LIGHT : DARK}"/>
+${canvas(SW, SH, { fill: light ? LIGHT : DARK })}
 ${left}
 <g transform="translate(${wx} ${wy}) scale(${scale})">${webflowWindow(theme, body)}</g>
 </svg>`
@@ -848,18 +887,14 @@ const MW = 360,
 const MX = 88,
     MY = (MSH - MH) / 2
 
-// Miro's dark board: a dot grid on near black
+// Miro's dark board, with the shadow and clip path of what sits on it
 const miroBoard = `<defs>
-  <pattern id="mr-dots" width="24" height="24" patternUnits="userSpaceOnUse">
-    <circle cx="12" cy="12" r="1.2" fill="${LIGHT}" fill-opacity="0.12"/>
-  </pattern>
   <filter id="mr-shadow" x="-20%" y="-20%" width="140%" height="140%">
     <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#000000" flood-opacity="0.5"/>
   </filter>
   <clipPath id="mr-panel"><rect width="${MW}" height="${MH}" rx="12"/></clipPath>
 </defs>
-<rect width="${MSW}" height="${MSH}" fill="${DARK}"/>
-<rect width="${MSW}" height="${MSH}" fill="url(#mr-dots)"/>`
+${canvas(MSW, MSH)}`
 
 // Miro's toolbar: a column of tools, the app's icon last and selected
 const miroToolbar = () => {
@@ -993,7 +1028,7 @@ write(
 // @penpot/plugin-styles, as src/index.html in soaring-symbols/penpot uses
 // them) inside Penpot's plugin modal: the plugin's name, a close button and
 // a rule over the panel, which Penpot frames with a 20px margin of its own
-write('penpot/icon.png', render(markSvg('square-signal'), 400))
+writeIcon('penpot/icon', 400)
 
 const PENPOT_TIPS = {
     list: PANEL_TIPS.list,
@@ -1049,15 +1084,6 @@ const penpotModal = (t, body, x, y, id) => `
 </g>
 </g>`
 
-// Penpot's canvas behind the modal: the brand's dark board, a dot grid
-const penpotCanvas = (id) => `<defs>
-  <pattern id="${id}" width="24" height="24" patternUnits="userSpaceOnUse">
-    <circle cx="12" cy="12" r="1.2" fill="${LIGHT}" fill-opacity="0.1"/>
-  </pattern>
-</defs>
-<rect width="${PSW}" height="${PSH}" fill="${DARK}"/>
-<rect width="${PSW}" height="${PSH}" fill="url(#${id})"/>`
-
 // The modal a little smaller than life, so it fits the image's height with
 // room above and below
 const PSCALE = (PSH - 64) / PMH
@@ -1065,7 +1091,7 @@ const PX = 96,
     PY = (PSH - PMH * PSCALE) / 2
 const penpotShot = (t, body, right) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${PSW}" height="${PSH}" viewBox="0 0 ${PSW} ${PSH}" font-family="Overpass">
-${penpotCanvas('pp-dots')}
+${canvas(PSW, PSH)}
 <g transform="translate(${PX} ${PY}) scale(${PSCALE})">${penpotModal(t, body, 0, 0, 'pp-modal')}</g>
 ${right}
 </svg>`
@@ -1080,7 +1106,7 @@ ${line ? `<text x="${PRX}" y="${y + 42}" font-size="22" fill="${LIGHT}" fill-opa
 // The cover: the brand, a headline and a line, beside the panel in
 // Penpot's light theme with marks placed on a board below the text
 const penpotCover = `<svg xmlns="http://www.w3.org/2000/svg" width="${PSW}" height="${PSH}" viewBox="0 0 ${PSW} ${PSH}" font-family="Overpass">
-${penpotCanvas('pc-dots')}
+${canvas(PSW, PSH)}
 ${mark.replace('<svg ', '<svg width="48" height="48" x="96" y="80" ')}
 <text x="160" y="113" font-size="30" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
 <text font-size="76" font-weight="800" fill="${LIGHT}">
@@ -1144,7 +1170,7 @@ write(
 // opened. Each image says one thing about the collection, on the brand's
 // dark board with the name in the corner, and draws airline marks as they
 // are in the package, never altered.
-write('producthunt/thumbnail.png', render(markSvg('square-signal'), 240))
+writeIcon('producthunt/thumbnail', 240)
 
 const PH_W = 1270,
     PH_H = 760,

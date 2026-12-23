@@ -6,8 +6,8 @@ Instructions for AI coding agents working in this repository. Human-facing docs 
 
 The Soaring Symbols project's own brand mark (not airline logos, which live in [soaring-symbols/soaring-symbols](https://github.com/soaring-symbols/soaring-symbols)), and the images rendered from it for each integration.
 
-- `marks/` — the source SVGs: `square-*` fill the frame, `rounded-*` are app icons with their own corners and margin; `signal` is on yellow, `board` on dark. The `icon*` marks (light, `dark` and `mono`) and the lockups (`logo*`: horizontal and `stacked`, each in a light, `dark` and `mono` version; the name is Overpass ExtraBold outlined, tracked -0.025em) keep the `square-*` tiles at the same coordinates and crop with their `viewBox`. `scripts/marks.js` writes those nine from `square-signal.svg`, so never edit them by hand: change the tiles in the four icons (they share the tile geometry), or the sizes and spacing at the top of the script, then run `npm run marks`.
-- `scripts/marks.js` — writes the `icon*.svg` marks and the `logo*.svg` lockups, copying the tiles of `square-signal.svg` and outlining the name with `fontkitten`.
+- `marks/` — the source SVGs. The app icons: `square-*` fill the frame, `rounded-*` have their own corners and margin, `circle-*` are for avatars cropped to a circle; `signal` is on yellow, `board` on dark. The `icon*` marks (light, `dark` and `mono`) and the lockups (`logo*`: horizontal and `stacked`, each in a light, `dark` and `mono` version; the name is Overpass ExtraBold outlined, tracked -0.025em) keep the tiles of `icon.svg` at the same coordinates and crop with their `viewBox`. `scripts/marks.js` writes all of them from `icon.svg`, so never edit the others by hand: change the tiles in `icon.svg`, or the sizes and spacing at the top of the script (the app icons have their own, larger tiles there), then run `npm run marks`.
+- `scripts/marks.js` — writes the `icon*.svg` marks and the `logo*.svg` lockups, copying the tiles of `icon.svg` and outlining the name with `fontkitten`, and draws the app icons (`square-*`, `rounded-*`, `circle-*`) around the same letter.
 - `scripts/fonts.js` — downloads Google Fonts into `node_modules/.cache/brand`, for both scripts.
 - `scripts/render.js` — renders `exports/` with `@resvg/resvg-js`: the icons from the marks and each plugin's store images (the table below; a comment above each set in the script says what its store asks for), drawn in the script itself (the plugins' panels share one layout, so `panelDetail` and `panelList` draw all of them, each in its app's colors) with airline SVGs from the `soaring-symbols` package and fonts (Overpass, plus Inter for the mock plugin panels and Work Sans for Penpot's) fetched from Google Fonts into `node_modules/.cache/brand`.
 - `scripts/ecosystem.js` — the apps and plugins (`ECOSYSTEM`, each with its logo from the `simple-icons` package) and `badge`, which draws one as an app icon, for the intro video and the Product Hunt gallery: keep the list in step with the website's `app/data/ecosystem.ts`.
@@ -16,7 +16,7 @@ The Soaring Symbols project's own brand mark (not airline logos, which live in [
 
 ## Who uses what
 
-The integrations keep a copy of their file; after changing a mark or the thumbnail, render, then copy the new file into each repo that uses it:
+Every icon is rendered as a square and a circle: the plain name is the one its place uses, the `-circle` or `-square` file beside it an alternate (`web/icon-circle-*` for the website), copied only when a place switches to it, so leave the alternates out of the `*.png` rows below. The integrations keep a copy of their file; after changing a mark or the thumbnail, render, then copy the new file into each repo that uses it:
 
 | Export | Copied to |
 | :--- | :--- |
@@ -32,8 +32,9 @@ The integrations keep a copy of their file; after changing a mark or the thumbna
 | `framer/poster.png` | Uploaded by hand as the poster of the Framer creator profile |
 | `producthunt/*.png` | Uploaded by hand to the Product Hunt post, whose text is in `producthunt/LISTING.md` |
 | `github/avatar-signal.png` | Uploaded by hand as the GitHub organization avatar |
+| `social/avatar-signal.png` | Uploaded by hand as the avatar of social profiles that crop it to a circle |
 | `web/*.png` | `public/` in soaring-symbols/website, under the same names |
-| `marks/icon*.svg`, `marks/logo*.svg` | `public/brand/` in soaring-symbols/website, under the same names, for its Brand page |
+| `marks/icon*.svg`, `marks/logo*.svg`, `marks/square-*.svg`, `marks/circle-*.svg` | `public/brand/` in soaring-symbols/website, under the same names, for its Brand page |
 
 The store images show the plugins' UI, so update them when a plugin's look or features change, and keep their text in step with `store/LISTING.md` in that plugin's repository. The Webflow panel follows `src/index.html` there, in CSS pixels. The Miro panel follows `src/panel.html` in soaring-symbols/miro, always in its light colors. The Framer panel follows `src/styles.css` there, in CSS pixels. The Penpot panel follows `src/index.html` in soaring-symbols/penpot, in Penpot's colors from `@penpot/plugin-styles`.
 
@@ -41,7 +42,7 @@ The store images show the plugins' UI, so update them when a plugin's look or fe
 
 | Command | What it does |
 | :--- | :--- |
-| `npm run marks` | Write the `icon*.svg` marks and the `logo*.svg` lockups in `marks/`. |
+| `npm run marks` | Write every mark in `marks/` from `icon.svg`. |
 | `npm run render` | Render every file in `exports/`. |
 | `npm run video` | Render the intro video (macOS); `-- <out.mp4>` picks where, `--music=drive` the other track. |
 | `npm run lint` | ESLint, then Prettier in check mode. |

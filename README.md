@@ -28,6 +28,10 @@ The typeface is [Overpass](https://fonts.google.com/specimen/Overpass), which de
 
 - `square-signal.svg`, `square-board.svg`: fill the frame, for places that crop or round the corners themselves.
 - `rounded-signal.svg`, `rounded-board.svg`: an app icon with its own rounded corners and margin.
+- `circle-signal.svg`, `circle-board.svg`: for avatars cropped to a circle, the tiles as the two halves of a disc, in a ring as wide as the gap between them. They fill the frame, so the place that shows them does the cropping; below 32px use the square ones, as the ring gets too thin.
+
+These app icons draw larger tiles than the marks below, to fill their frame, with the letters the same size in the square and the circle.
+
 - `icon.svg`, `icon-dark.svg`: the tiles alone, on light backgrounds as in the website's header, and on dark with the flaps a step lighter, so they stand off the background.
 - `icon-mono.svg`: the simple mark, the tiles alone in one color with the letters cut out and no hinge, so it holds at 16px.
 
@@ -37,13 +41,16 @@ The lockups pair the mark with the name in Overpass ExtraBold, outlined, cropped
 - `logo-dark.svg`, `logo-stacked-dark.svg`: the dark tiles of `icon-dark.svg` and the name in paper, on dark backgrounds.
 - `logo-mono.svg`, `logo-stacked-mono.svg`: the simple mark and the name in black, for one-color use.
 
-`exports/` holds what is rendered from them, committed so each integration can copy its file:
+`exports/` holds what is rendered from them, committed so each integration can copy its file.
+
+Every icon comes in both shapes, to use whichever suits the place: the one in the table, and an alternate beside it at the same size with its shape as a suffix, `-circle` (`github/avatar-signal-circle.png`) or `-square` (`figma/icon-square.png`). The website's are `web/icon-circle-{192,512}.png`. The Raycast, Sketch and website circles are cut out on transparent, since those places show the file as it is; the others fill the frame, for the place to crop. The home screen and maskable icons have no circle version, as the system crops them.
 
 | File | Size | Used by |
 | :--- | :--- | :--- |
 | `github/avatar-signal.png` | 512×512 | The GitHub organization avatar (`avatar-board.png` is the dark option) |
+| `social/avatar-signal.png` | 512×512 | Social profiles that crop the avatar to a circle, uploaded by hand (`avatar-board.png` is the dark option) |
 | `raycast/icon-signal.png` | 512×512 | [Raycast extension](https://github.com/soaring-symbols/raycast) icon |
-| `figma/icon.png` | 128×128 | [Figma plugin](https://github.com/soaring-symbols/figma) Community icon |
+| `figma/icon.png` | 128×128 | [Figma plugin](https://github.com/soaring-symbols/figma) Community icon, the circle one as Figma crops it |
 | `figma/thumbnail.png` | 1920×1080 | Figma plugin Community thumbnail |
 | `framer/icon.png` | 128×128 | [Framer plugin](https://github.com/soaring-symbols/framer) Marketplace icon |
 | `framer/thumbnail.png` | 1600×1200 | Framer plugin Marketplace thumbnail |
@@ -60,7 +67,7 @@ The website's favicon and social cards are drawn in the [website repo](https://g
 
 ## Rendering
 
-The `icon*.svg` marks and the lockups are written by `scripts/marks.js` from the tiles of `square-signal.svg`, with the name outlined from Overpass ExtraBold. After changing the tiles or the script's sizes and spacing:
+Every file in `marks/` but `icon.svg` is written by `scripts/marks.js`: the other icons and the lockups from the tiles of `icon.svg`, with the name outlined from Overpass ExtraBold, and the app icons from its letter and the sizes at the top of the script. After changing the tiles or the script's sizes and spacing:
 
 ```bash
 npm install
