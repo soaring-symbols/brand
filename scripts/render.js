@@ -157,7 +157,8 @@ const DARK = '#1f242b',
 
 // The name on an image is always the dark lockup, as on the website's Brand
 // page, never the yellow app icon with the name set beside it: the yellow is
-// only for an icon or avatar standing alone.
+// only for an icon or avatar. A plugin window's title bar keeps it, since the
+// app itself draws the plugin's icon there.
 const lockup = markSvg('logo-dark')
 const [, , lockupW, lockupH] = lockup
     .match(/viewBox="([\d.\s]+)"/)[1]
@@ -169,12 +170,6 @@ const brandLockup = (x, y, h) =>
         '<svg ',
         `<svg x="${x}" y="${y - h / 2}" width="${(h * lockupW) / lockupH}" height="${h}" `,
     )
-
-// The mark beside the name in a plugin window's title bar, 16 tall: the tiles
-// alone, light or dark with the window's theme, for the same reason
-const TITLE_MARK_W = (16 * 382) / 258
-const titleMark = (t, x, y) =>
-    img(markSvg(t.dark ? 'icon-dark' : 'icon'), x, y, TITLE_MARK_W, 16)
 
 // The background of every plugin's store images: the brand's dark board, or its
 // paper, under a dot grid like a design tool's canvas. The grid is 24 apart in
@@ -249,7 +244,7 @@ const FW = 360,
     FBAR = 40,
     FH = 560 + FBAR
 
-// Framer's plugin window: the mark and the plugin's name, and a close button
+// Framer's plugin window: the plugin's icon and name, and a close button
 const framerWindow = (t, body) => `
 <defs>
   <filter id="window-shadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -259,8 +254,8 @@ const framerWindow = (t, body) => `
 </defs>
 <rect width="${FW}" height="${FH}" rx="14" fill="${t.bg}" filter="url(#window-shadow)"/>
 <g clip-path="url(#window)" font-family="Inter">
-  ${titleMark(t, 14, 12)}
-  <text x="${14 + TITLE_MARK_W + 8}" y="24.4" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
+  <svg x="14" y="12" width="16" height="16" viewBox="0 0 512 512">${mark.replace(/<\/?svg[^>]*>/g, '')}</svg>
+  <text x="38" y="24.4" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
   <path d="M ${FW - 26} 15 l 10 10 M ${FW - 16} 15 l -10 10" stroke="${t.tertiaryText}" stroke-width="1.5" stroke-linecap="round"/>
   <g transform="translate(0 ${FBAR})">${body}</g>
 </g>`
@@ -632,7 +627,7 @@ const WW = 360,
     WBAR = 36,
     WH = 560 + WBAR
 
-// The Designer's extension window: the mark and the app's name, and a close
+// The Designer's extension window: the app's icon and name, and a close
 // button, then the panel
 const webflowWindow = (t, body) => `
 <defs>
@@ -644,8 +639,8 @@ const webflowWindow = (t, body) => `
 <rect width="${WW}" height="${WH}" rx="6" fill="${t.bg}" filter="url(#wf-shadow)"/>
 <g clip-path="url(#wf-window)" font-family="Inter">
   <rect width="${WW}" height="${WBAR}" fill="${t.bar}"/>
-  ${titleMark(t, 12, 10)}
-  <text x="${12 + TITLE_MARK_W + 8}" y="22.2" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
+  <svg x="12" y="10" width="16" height="16" viewBox="0 0 512 512">${mark.replace(/<\/?svg[^>]*>/g, '')}</svg>
+  <text x="36" y="22.2" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
   <path d="M ${WW - 24} 13 l 10 10 M ${WW - 14} 13 l -10 10" stroke="${t.secondary}" stroke-width="1.5" stroke-linecap="round"/>
   <rect y="${WBAR - 1}" width="${WW}" height="1" fill="${t.divider}"/>
   <g transform="translate(0 ${WBAR})">${body}</g>
@@ -906,7 +901,8 @@ const miroBoard = `<defs>
 </defs>
 ${canvas(MSW, MSH)}`
 
-// Miro's toolbar: a column of tools, the app's icon last and selected
+// Miro's toolbar: a column of tools, the app's icon last and selected, in
+// the one-color version the toolbar shows
 const miroToolbar = () => {
     const x = 24,
         w = 48,
@@ -921,7 +917,7 @@ ${Array.from(
         `<rect x="${x + 14}" y="${y + 20 + i * 40}" width="20" height="20" rx="5" fill="none" stroke="#8a8c94" stroke-width="1.6"/>`,
 ).join('\n')}
 <rect x="${x + 6}" y="${y + 12 + tools * 40}" width="36" height="36" rx="8" fill="${MIRO.blue}" fill-opacity="0.12"/>
-<svg x="${x + 12}" y="${y + 18 + tools * 40}" width="24" height="24" viewBox="0 0 512 512">${mark.replace(/<\/?svg[^>]*>/g, '')}</svg>`
+${img(markSvg('square-mono'), x + 12, y + 18 + tools * 40, 24)}`
 }
 
 // The app's panel: its name and a close button over the panel itself
