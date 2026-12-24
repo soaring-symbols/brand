@@ -155,6 +155,27 @@ const DARK = '#1f242b',
     LIGHT = '#ecebe4',
     YELLOW = '#ffc20e'
 
+// The name on an image is always the dark lockup, as on the website's Brand
+// page, never the yellow app icon with the name set beside it: the yellow is
+// only for an icon or avatar standing alone.
+const lockup = markSvg('logo-dark')
+const [, , lockupW, lockupH] = lockup
+    .match(/viewBox="([\d.\s]+)"/)[1]
+    .split(/\s+/)
+    .map(Number)
+// The lockup h tall, its left edge at x and its middle at y
+const brandLockup = (x, y, h) =>
+    lockup.replace(
+        '<svg ',
+        `<svg x="${x}" y="${y - h / 2}" width="${(h * lockupW) / lockupH}" height="${h}" `,
+    )
+
+// The mark beside the name in a plugin window's title bar, 16 tall: the tiles
+// alone, light or dark with the window's theme, for the same reason
+const TITLE_MARK_W = (16 * 382) / 258
+const titleMark = (t, x, y) =>
+    img(markSvg(t.dark ? 'icon-dark' : 'icon'), x, y, TITLE_MARK_W, 16)
+
 // The background of every plugin's store images: the brand's dark board, or its
 // paper, under a dot grid like a design tool's canvas. The grid is 24 apart in
 // an image about 1280 wide; `scale` keeps it looking the same in larger ones.
@@ -197,10 +218,6 @@ const placed = [
 
 // Text is set by its baseline: a line beside a mark or in a bar goes half its
 // cap height (0.7em in Overpass, 0.727em in Inter) below the middle
-const brandMark = mark.replace(
-    '<svg ',
-    '<svg width="56" height="56" x="120" y="110" ',
-)
 
 // The Framer Marketplace images: the plugin's panel drawn as Framer shows
 // it, in CSS pixels (a 360 × 560 iframe under Framer's window title bar)
@@ -232,7 +249,7 @@ const FW = 360,
     FBAR = 40,
     FH = 560 + FBAR
 
-// Framer's plugin window: the plugin's icon and name, and a close button
+// Framer's plugin window: the mark and the plugin's name, and a close button
 const framerWindow = (t, body) => `
 <defs>
   <filter id="window-shadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -242,8 +259,8 @@ const framerWindow = (t, body) => `
 </defs>
 <rect width="${FW}" height="${FH}" rx="14" fill="${t.bg}" filter="url(#window-shadow)"/>
 <g clip-path="url(#window)" font-family="Inter">
-  <svg x="14" y="12" width="16" height="16" viewBox="0 0 512 512">${mark.replace(/<\/?svg[^>]*>/g, '')}</svg>
-  <text x="38" y="24.4" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
+  ${titleMark(t, 14, 12)}
+  <text x="${14 + TITLE_MARK_W + 8}" y="24.4" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
   <path d="M ${FW - 26} 15 l 10 10 M ${FW - 16} 15 l -10 10" stroke="${t.tertiaryText}" stroke-width="1.5" stroke-linecap="round"/>
   <g transform="translate(0 ${FBAR})">${body}</g>
 </g>`
@@ -458,8 +475,7 @@ const figmaPanel = `<defs>
 
 const thumb = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Overpass">
 ${canvas(1920, 1080, { scale: 1.5 })}
-<g>${brandMark}</g>
-<text x="196" y="150.6" font-size="36" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
+${brandLockup(120, 138, 52)}
 <text font-size="92" font-weight="800" fill="${LIGHT}">
   <tspan x="120" y="370">Airline logos,</tspan>
   <tspan x="120" y="476">right in Figma.</tspan>
@@ -524,8 +540,7 @@ write(
 // little from the Figma thumbnail's places, for the taller frame)
 const framerThumb = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" font-family="Overpass">
 ${canvas(1600, 1200, { scale: 1.25 })}
-<g>${brandMark}</g>
-<text x="196" y="150.6" font-size="36" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
+${brandLockup(120, 138, 52)}
 <text font-size="84" font-weight="800" fill="${LIGHT}">
   <tspan x="120" y="420">Airline logos,</tspan>
   <tspan x="120" y="520">right in Framer.</tspan>
@@ -542,11 +557,6 @@ write('framer/thumbnail.png', render(framerThumb, 1600))
 // the middle between airline icons on tiles, as on the thumbnails' canvas.
 // Everything sits in the middle band, clear of the corners a profile page
 // may cover with the avatar or crop on narrow screens.
-const lockup = markSvg('logo-dark')
-const [, , lockupW, lockupH] = lockup
-    .match(/viewBox="([\d.\s]+)"/)[1]
-    .split(/\s+/)
-    .map(Number)
 const LOCKUP_H = 90,
     LOCKUP_W = (LOCKUP_H * lockupW) / lockupH
 const lockupX = (2400 - LOCKUP_W) / 2
@@ -622,7 +632,7 @@ const WW = 360,
     WBAR = 36,
     WH = 560 + WBAR
 
-// The Designer's extension window: the app's icon and name, and a close
+// The Designer's extension window: the mark and the app's name, and a close
 // button, then the panel
 const webflowWindow = (t, body) => `
 <defs>
@@ -634,8 +644,8 @@ const webflowWindow = (t, body) => `
 <rect width="${WW}" height="${WH}" rx="6" fill="${t.bg}" filter="url(#wf-shadow)"/>
 <g clip-path="url(#wf-window)" font-family="Inter">
   <rect width="${WW}" height="${WBAR}" fill="${t.bar}"/>
-  <svg x="12" y="10" width="16" height="16" viewBox="0 0 512 512">${mark.replace(/<\/?svg[^>]*>/g, '')}</svg>
-  <text x="36" y="22.2" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
+  ${titleMark(t, 12, 10)}
+  <text x="${12 + TITLE_MARK_W + 8}" y="22.2" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
   <path d="M ${WW - 24} 13 l 10 10 M ${WW - 14} 13 l -10 10" stroke="${t.secondary}" stroke-width="1.5" stroke-linecap="round"/>
   <rect y="${WBAR - 1}" width="${WW}" height="1" fill="${t.divider}"/>
   <g transform="translate(0 ${WBAR})">${body}</g>
@@ -1107,8 +1117,7 @@ ${line ? `<text x="${PRX}" y="${y + 42}" font-size="22" fill="${LIGHT}" fill-opa
 // Penpot's light theme with marks placed on a board below the text
 const penpotCover = `<svg xmlns="http://www.w3.org/2000/svg" width="${PSW}" height="${PSH}" viewBox="0 0 ${PSW} ${PSH}" font-family="Overpass">
 ${canvas(PSW, PSH)}
-${mark.replace('<svg ', '<svg width="48" height="48" x="96" y="80" ')}
-<text x="160" y="113" font-size="30" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
+${brandLockup(96, 104, 44)}
 <text font-size="76" font-weight="800" fill="${LIGHT}">
   <tspan x="96" y="260">Airline logos,</tspan>
   <tspan x="96" y="348">right in Penpot.</tspan>
@@ -1204,8 +1213,7 @@ const phShot = (
     body,
 ) => `<svg xmlns="http://www.w3.org/2000/svg" width="${PH_W}" height="${PH_H}" viewBox="0 0 ${PH_W} ${PH_H}" font-family="Overpass">
 <rect width="${PH_W}" height="${PH_H}" fill="${DARK}"/>
-${mark.replace('<svg ', `<svg width="32" height="32" x="${PH_X}" y="48" `)}
-<text x="${PH_X + 44}" y="${64 + 0.35 * 20}" font-size="20" font-weight="700" fill="${LIGHT}">Soaring Symbols</text>
+${brandLockup(PH_X, 64, 32)}
 <text x="${PH_X}" y="152" font-size="46" font-weight="800" fill="${LIGHT}">${esc(title)}</text>
 <text x="${PH_X}" y="194" font-size="22" fill="${LIGHT}" fill-opacity="0.72">${esc(line)}</text>
 ${body}
