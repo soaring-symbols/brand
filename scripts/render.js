@@ -1521,3 +1521,84 @@ ${phLabel('By IATA or ICAO code, slug or name', PH_X, 542)}
 ${apiCodes}`,
     ),
 )
+
+// The banner at the top of the npm package's README (1280 × 440, at 2x): the
+// lockup, what the package is, how to install it and the apps it comes to,
+// beside a wall of icons and tails running off the edge. npm shows it about 700 wide, so the text
+// stays large; it names no airline count, which would go stale. The rounded
+// corners are cut out, for GitHub's light and dark themes alike.
+const BW = 1280,
+    BH = 440,
+    BX = 72
+const BANNER_LOCKUP_H = 64,
+    BANNER_LOCKUP_W = (BANNER_LOCKUP_H * lockupW) / lockupH
+const BANNER_K = 112,
+    BANNER_GAP = 16,
+    BANNER_WALL_X = 808
+// One list per column, top to bottom; every other column sits half a tile up
+const BANNER_WALL = [
+    ['qantas/icon', 'lufthansa/tail', 'singapore-airlines/icon'],
+    [
+        'air-canada/icon',
+        'vietnam-airlines/icon',
+        'thai-airways-international/tail',
+        'turkish-airlines/icon',
+    ],
+    ['korean-air/tail', 'cathay-pacific/icon', 'air-france/icon'],
+    [
+        'ethiopian-airlines/icon',
+        'air-new-zealand/icon',
+        'aer-lingus/tail',
+        'hawaiian-airlines/icon',
+    ],
+]
+const bannerWall = BANNER_WALL.flatMap((column, c) =>
+    column.map((file, r) => {
+        const pitch = BANNER_K + BANNER_GAP
+        const top = (BH - column.length * pitch + BANNER_GAP) / 2
+
+        return phCard(
+            asset(...file.split('/')),
+            BANNER_WALL_X + c * pitch,
+            top + r * pitch,
+            BANNER_K,
+            BANNER_K,
+            BANNER_K * 0.7,
+        )
+    }),
+).join('\n')
+// The wall fades into the board at the edges it runs off: a white tile cut by
+// the edge would blend into a white page and leave a notch in the banner
+const bannerFade = (id, x1, y1, x2, y2) =>
+    `<linearGradient id="banner-${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${DARK}"/><stop offset="1" stop-color="${DARK}" stop-opacity="0"/></linearGradient>`
+// The apps, plugins and components, small under the install command; npm is
+// named there already, and the CDN and API have no app of their own
+const BANNER_BADGE = 34
+const bannerApps = ECOSYSTEM.filter(
+    ([name]) => !['npm', 'CDN', 'API'].includes(name),
+)
+    .map(([, , slug], i) =>
+        badge(slug, BX + i * (BANNER_BADGE + 12), 336, BANNER_BADGE, DARK),
+    )
+    .join('\n')
+const banner = `<svg xmlns="http://www.w3.org/2000/svg" width="${BW}" height="${BH}" viewBox="0 0 ${BW} ${BH}" font-family="Overpass">
+<defs><clipPath id="banner-clip"><rect width="${BW}" height="${BH}" rx="24"/></clipPath>
+${bannerFade('top', 0, 0, 0, 1)}
+${bannerFade('bottom', 0, 1, 0, 0)}
+${bannerFade('right', 1, 0, 0, 0)}
+</defs>
+<g clip-path="url(#banner-clip)">
+${canvas(BW, BH)}
+${bannerWall}
+<rect x="${BANNER_WALL_X}" width="${BW - BANNER_WALL_X}" height="72" fill="url(#banner-top)"/>
+<rect x="${BANNER_WALL_X}" y="${BH - 72}" width="${BW - BANNER_WALL_X}" height="72" fill="url(#banner-bottom)"/>
+<rect x="${BW - 96}" width="96" height="${BH}" fill="url(#banner-right)"/>
+${lockup.replace('<svg ', `<svg x="${BX}" y="68" width="${BANNER_LOCKUP_W}" height="${BANNER_LOCKUP_H}" `)}
+<text x="${BX}" y="194" font-size="29" font-weight="700" fill="${LIGHT}">Airline logos, icons and tails in SVG</text>
+<rect x="${BX}" y="236" width="436" height="56" rx="14" fill="#171b21" stroke="${LINE}" stroke-width="2"/>
+<text x="${BX + 22}" y="${264 + 0.35 * 22}" font-family="Overpass Mono" font-size="22" xml:space="preserve"><tspan fill="${YELLOW}">$ </tspan><tspan fill="${LIGHT}">npm install soaring-symbols</tspan></text>
+${bannerApps}
+</g>
+</svg>`
+
+write('npm/banner.png', render(banner, BW * 2))

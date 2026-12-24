@@ -58,6 +58,7 @@ Every icon comes in both shapes, to use whichever suits the place: the one in th
 | `framer/screenshot-*.png` | 1600×1200 | Framer plugin Marketplace screenshots: an airline's marks in the light and dark themes, and the list |
 | `framer/poster.png` | 2400×400 | The Framer creator profile's poster, uploaded by hand |
 | `sketch/icon.png` | 256×256 | [Sketch plugin](https://github.com/soaring-symbols/sketch) icon, in Sketch's Plugins settings |
+| `npm/banner.png` | 2560×880 | The banner at the top of the [npm package](https://www.npmjs.com/package/soaring-symbols)'s README |
 | `web/apple-touch-icon.png` | 180×180 | The [website](https://github.com/soaring-symbols/website)'s home screen icon on iPhone and iPad |
 | `web/icon-{192,512}.png` | 192, 512 | The website's web app manifest icons, `purpose: "any"` |
 | `web/icon-maskable-{192,512}.png` | 192, 512 | The same, `purpose: "maskable"`: the tiles shrunk to fit Android's 80% safe zone |
