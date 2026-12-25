@@ -7,7 +7,7 @@ The Soaring Symbols project's own brand mark, and the icons and store images ren
 Two split-flap tiles reading "SS", like a departure board. The app icon is one flap of that board, filling its frame with a single "S", in two colorways, each the other's negative:
 
 - **Signal**: a wayfinding-yellow flap with the letter in board dark, for app icons and avatars. The only place the yellow goes behind the mark.
-- **Board**: a departure-board dark flap with the letter in signal yellow.
+- **Board**: a departure-board dark flap with the letter in signal yellow, for light backgrounds only, as it sinks into a dark one.
 
 | Color | Hex | Use |
 | :--- | :--- | :--- |
@@ -34,7 +34,7 @@ The typeface is [Overpass](https://fonts.google.com/specimen/Overpass), which de
 - `square-outline.svg`: the rounded icon as a line with the letter inside, in one color, for toolbars whose other icons are lines, such as Miro's.
 - `circle-signal.svg`, `circle-board.svg`: for avatars cropped to a circle. The same drawing as the square ones, since the flap fills the frame and the place that shows it does the cropping.
 
-These app icons are one flap with one letter, 66% of the frame high, so they hold at 16px, where the two tiles of the marks below blur.
+These app icons are one flap with one letter, 66% of the frame high, so they hold at 16px, where the two tiles of `icon.svg` blur.
 
 - `icon.svg`, `icon-dark.svg`: the tiles alone, on light backgrounds as in the website's header, and on dark with the flaps a step lighter, so they stand off the background.
 - `icon-mono.svg`: the simple mark, the tiles alone in one color with the letters cut out and no hinge, so it holds at 16px.
@@ -68,7 +68,7 @@ Every icon comes in both shapes, to use whichever suits the place: the one in th
 | `producthunt/thumbnail.png` | 240×240 | The Product Hunt post's thumbnail, uploaded by hand with the text in `producthunt/LISTING.md` |
 | `producthunt/gallery-*.png` | 2540×1520 | The launch's gallery, at 2x Product Hunt's 1270×760, uploaded by hand: the collection, an airline's mark variants, tails, alliances and logo history, the npm API and components, the apps and plugins, the image API |
 
-The website's favicon and social cards are drawn in the [website repo](https://github.com/soaring-symbols/website) itself; its home screen and manifest icons come from `web/`.
+The website's social cards are drawn in the [website repo](https://github.com/soaring-symbols/website) itself, and its favicon is made from `square-signal.svg`; its home screen and manifest icons come from `web/`.
 
 ## Rendering
 

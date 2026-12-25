@@ -23,8 +23,8 @@ const TILES = { x0: 65, x1: 447, y0: 127, y1: 385, w: 184, h: 258, r: 18 }
 
 // On dark, the flaps a step lighter so they stand off the background, as the
 // website's in dark mode: #38404b, and 12% darker below. The letters and the
-// hinge stay as they are; signal yellow is kept for the app icons'
-// background (the *-signal.svg files)
+// hinge stay as they are; signal yellow is kept for the app icons, as the
+// flap (*-signal.svg) or the letter (*-board.svg)
 const DARK = {
     '#2b3139': '#38404b', // flap top
     '#262b32': '#313842', // flap bottom

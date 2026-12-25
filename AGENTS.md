@@ -35,7 +35,10 @@ Every icon is rendered as a square and a circle: the plain name is the one its p
 | `github/avatar-signal.png` | Uploaded by hand as the GitHub organization avatar |
 | `social/avatar-signal.png` | Uploaded by hand as the avatar of social profiles that crop it to a circle |
 | `web/*.png` | `public/` in soaring-symbols/website, under the same names |
-| `marks/icon*.svg`, `marks/logo*.svg`, `marks/square-*.svg`, `marks/circle-*.svg` | `public/brand/` in soaring-symbols/website, under the same names, for its Brand page |
+| `marks/icon*.svg`, `marks/logo*.svg`, `marks/square-{signal,board}.svg`, `marks/circle-*.svg` | `public/brand/` in soaring-symbols/website, under the same names, for its Brand page |
+| `marks/square-signal.svg` | `public/favicon.svg` in soaring-symbols/website and `public/icon.svg` in soaring-symbols/framer, clipped to a rect with `rx="102"`; the website's `public/favicon.ico` is that favicon at 16, 32 and 48 |
+| `marks/rounded-signal.svg` | `store/icon-colored.svg` in soaring-symbols/miro, without `role="img"` |
+| `marks/square-outline.svg` | `store/icon-outline.svg` in soaring-symbols/miro, without `role="img"` |
 
 The store images show the plugins' UI, so update them when a plugin's look or features change, and keep their text in step with `store/LISTING.md` in that plugin's repository. The Webflow panel follows `src/index.html` there, in CSS pixels. The Miro panel follows `src/panel.html` in soaring-symbols/miro, always in its light colors. The Framer panel follows `src/styles.css` there, in CSS pixels. The Penpot panel follows `src/index.html` in soaring-symbols/penpot, in Penpot's colors from `@penpot/plugin-styles`.
 
