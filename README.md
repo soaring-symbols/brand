@@ -28,11 +28,10 @@ The typeface is [Overpass](https://fonts.google.com/specimen/Overpass), which de
 
 `marks/` holds the sources. The icons are 512×512 SVGs:
 
-- `square-signal.svg`, `square-board.svg`: fill the frame, for places that crop or round the corners themselves.
+- `square-signal.svg`, `square-board.svg`: fill the frame, for places that round the corners or crop to a circle themselves.
 - `rounded-signal.svg`, `rounded-board.svg`: an app icon with its own rounded corners and margin.
 - `square-mono.svg`: the flap alone in one color, with its own rounded corners, the letter cut out and no hinge, for places that take a one-color icon.
 - `square-outline.svg`: the rounded icon as a line with the letter inside, in one color, for toolbars whose other icons are lines, such as Miro's.
-- `circle-signal.svg`, `circle-board.svg`: for avatars cropped to a circle. The same drawing as the square ones, since the flap fills the frame and the place that shows it does the cropping.
 
 These app icons are one flap with one letter, 66% of the frame high, so they hold at 16px, where the two tiles of `icon.svg` blur.
 
@@ -47,14 +46,14 @@ The lockups pair the mark with the name in Overpass ExtraBold, outlined, cropped
 
 `exports/` holds what is rendered from them, committed so each integration can copy its file.
 
-Every icon comes in both shapes, to use whichever suits the place: the one in the table, and an alternate beside it at the same size with its shape as a suffix, `-circle` (`github/avatar-signal-circle.png`) or `-square` (`figma/icon-square.png`). The website's are `web/icon-circle-{192,512}.png`. The Raycast, Sketch and website circles are cut out on transparent, since those places show the file as it is; the others fill the frame, for the place to crop. The home screen and maskable icons have no circle version, as the system crops them.
+One file serves every place that rounds or crops the corners itself, to a circle too, since the flap fills the frame. Raycast and Sketch show the file as it is, so theirs is the rounded one.
 
 | File | Size | Used by |
 | :--- | :--- | :--- |
 | `github/avatar-signal.png` | 512×512 | The GitHub organization avatar (`avatar-board.png` is the dark option) |
 | `social/avatar-signal.png` | 512×512 | Social profiles that crop the avatar to a circle, uploaded by hand (`avatar-board.png` is the dark option) |
 | `raycast/icon-signal.png` | 512×512 | [Raycast extension](https://github.com/soaring-symbols/raycast) icon |
-| `figma/icon.png` | 128×128 | [Figma plugin](https://github.com/soaring-symbols/figma) Community icon, the circle one as Figma crops it |
+| `figma/icon.png` | 128×128 | [Figma plugin](https://github.com/soaring-symbols/figma) Community icon, which Figma crops to a circle |
 | `figma/thumbnail.png` | 1920×1080 | Figma plugin Community thumbnail |
 | `framer/icon.png` | 128×128 | [Framer plugin](https://github.com/soaring-symbols/framer) Marketplace icon |
 | `framer/thumbnail.png` | 1600×1200 | Framer plugin Marketplace thumbnail |

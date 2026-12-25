@@ -6,8 +6,8 @@ Instructions for AI coding agents working in this repository. Human-facing docs 
 
 The Soaring Symbols project's own brand mark (not airline logos, which live in [soaring-symbols/soaring-symbols](https://github.com/soaring-symbols/soaring-symbols)), and the images rendered from it for each integration.
 
-- `marks/` — the source SVGs. The app icons: `square-*` fill the frame, `rounded-*` have their own corners and margin, `circle-*` are for avatars cropped to a circle; each is one flap that fills its frame with a single "S" (the square and the circle are the same drawing, cropped by the place that shows them), `signal` a yellow flap with a dark letter, `board` a dark flap with a yellow one, `square-mono` is the flap alone in one color, with its own rounded corners, and `square-outline` its edge as a line around the letter, for toolbars. The `icon*` marks (light, `dark` and `mono`) and the lockups (`logo*`: horizontal and `stacked`, each in a light, `dark` and `mono` version; the name is Overpass ExtraBold outlined, tracked -0.025em) keep the tiles of `icon.svg` at the same coordinates and crop with their `viewBox`. `scripts/marks.js` writes all of them from `icon.svg`, so never edit the others by hand: change the tiles in `icon.svg`, or the sizes and spacing at the top of the script (the app icon's letter, hinge and colors are there too), then run `npm run marks`.
-- `scripts/marks.js` — writes the `icon*.svg` marks and the `logo*.svg` lockups, copying the tiles of `icon.svg` and outlining the name with `fontkitten`, and draws the app icons (`square-*`, `rounded-*`, `circle-*`) as one flap with the same letter.
+- `marks/` — the source SVGs. The app icons: `square-*` fill the frame, for places that round the corners or crop to a circle themselves, and `rounded-*` have their own corners and margin; each is one flap with a single "S", `signal` a yellow flap with a dark letter, `board` a dark flap with a yellow one, `square-mono` is the flap alone in one color, with its own rounded corners, and `square-outline` its edge as a line around the letter, for toolbars. The `icon*` marks (light, `dark` and `mono`) and the lockups (`logo*`: horizontal and `stacked`, each in a light, `dark` and `mono` version; the name is Overpass ExtraBold outlined, tracked -0.025em) keep the tiles of `icon.svg` at the same coordinates and crop with their `viewBox`. `scripts/marks.js` writes all of them from `icon.svg`, so never edit the others by hand: change the tiles in `icon.svg`, or the sizes and spacing at the top of the script (the app icon's letter, hinge and colors are there too), then run `npm run marks`.
+- `scripts/marks.js` — writes the `icon*.svg` marks and the `logo*.svg` lockups, copying the tiles of `icon.svg` and outlining the name with `fontkitten`, and draws the app icons (`square-*`, `rounded-*`) as one flap with the same letter.
 - `scripts/fonts.js` — downloads Google Fonts into `node_modules/.cache/brand`, for both scripts.
 - `scripts/render.js` — renders `exports/` with `@resvg/resvg-js`: the icons from the marks and each plugin's store images (the table below; a comment above each set in the script says what its store asks for), drawn in the script itself (the plugins' panels share one layout, so `panelDetail` and `panelList` draw all of them, each in its app's colors) with airline SVGs from the `soaring-symbols` package and fonts (Overpass, plus Inter for the mock plugin panels and Work Sans for Penpot's) fetched from Google Fonts into `node_modules/.cache/brand`.
 - `scripts/ecosystem.js` — the apps and plugins (`ECOSYSTEM`, each with its logo from the `simple-icons` package) and `badge`, which draws one as an app icon, for the intro video, the Product Hunt gallery and the npm banner: keep the list in step with the website's `app/data/ecosystem.ts`.
@@ -16,7 +16,7 @@ The Soaring Symbols project's own brand mark (not airline logos, which live in [
 
 ## Who uses what
 
-Every icon is rendered as a square and a circle: the plain name is the one its place uses, the `-circle` or `-square` file beside it an alternate (`web/icon-circle-*` for the website), copied only when a place switches to it, so leave the alternates out of the `*.png` rows below. The integrations keep a copy of their file; after changing a mark or the thumbnail, render, then copy the new file into each repo that uses it:
+Each place has its icon under its own folder. The integrations keep a copy of their file; after changing a mark or the thumbnail, render, then copy the new file into each repo that uses it:
 
 | Export | Copied to |
 | :--- | :--- |
@@ -35,7 +35,7 @@ Every icon is rendered as a square and a circle: the plain name is the one its p
 | `github/avatar-signal.png` | Uploaded by hand as the GitHub organization avatar |
 | `social/avatar-signal.png` | Uploaded by hand as the avatar of social profiles that crop it to a circle |
 | `web/*.png` | `public/` in soaring-symbols/website, under the same names |
-| `marks/icon*.svg`, `marks/logo*.svg`, `marks/square-{signal,board}.svg`, `marks/circle-*.svg` | `public/brand/` in soaring-symbols/website, under the same names, for its Brand page |
+| `marks/icon*.svg`, `marks/logo*.svg`, `marks/square-{signal,board}.svg` | `public/brand/` in soaring-symbols/website, under the same names, for its Brand page |
 | `marks/square-signal.svg` | `public/favicon.svg` in soaring-symbols/website and `public/icon.svg` in soaring-symbols/framer, clipped to a rect with `rx="102"`; the website's `public/favicon.ico` is that favicon at 16, 32 and 48 |
 | `marks/rounded-signal.svg` | `store/icon-colored.svg` in soaring-symbols/miro, without `role="img"` |
 | `marks/square-outline.svg` | `store/icon-outline.svg` in soaring-symbols/miro, without `role="img"` |

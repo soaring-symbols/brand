@@ -3,7 +3,7 @@
 // The other icons and the lockups copy those tiles as they are, at the same
 // coordinates, and crop with their viewBox, so a change to the tiles goes to
 // icon.svg first and reaches these files on the next run. The app icons
-// (square-*, rounded-*, circle-*) are one flap that fills the frame, with that
+// (square-*, rounded-*) are one flap that fills the frame, with that
 // letter alone, sized below. The name is Overpass ExtraBold outlined, from Google
 // Fonts (see fonts.js), so the files need no font. Change the sizes and
 // spacing below, then run it again.
@@ -264,14 +264,11 @@ write(
     mono(monoTiles + outline(STACKED.cap, centre, under(TILES.y1), true)),
 )
 
-// The app icons, on signal yellow and on departure-board dark. The square and
-// the circle are the same drawing, since the place that shows one does the
-// cropping; each keeps its file, so a place takes the one named for its shape.
+// The app icons, on signal yellow and on departure-board dark. The square
+// ones serve every place that rounds or crops them itself, to a circle too.
 for (const [variant, colors] of Object.entries(APP_COLORS)) {
-    for (const shape of ['square', 'circle']) {
-        startBox(0, 0, FRAME, FRAME)
-        write(`${shape}-${variant}.svg`, flap(colors))
-    }
+    startBox(0, 0, FRAME, FRAME)
+    write(`square-${variant}.svg`, flap(colors))
     startBox(0, 0, FRAME, FRAME)
     write(
         `rounded-${variant}.svg`,

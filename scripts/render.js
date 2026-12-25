@@ -43,47 +43,22 @@ const write = (path, png) => {
 
 const markSvg = (name) => readFileSync(`${ROOT}/marks/${name}.svg`, 'utf8')
 
-// Icons, each in a square and a circle version. The one its place uses keeps the
-// plain name, which the integrations copy; the other is an alternate with its
-// shape as a suffix. The marks fill the frame, for places that crop or round
-// the corners themselves; a place that shows the file as it is (`asIs`) gets
-// the rounded mark, with its own corners and margin, and a circle on
-// transparent.
-const OTHER = { square: 'circle', circle: 'square' }
-
-const iconSvg = (shape, variant, asIs) => {
-    if (!asIs) return markSvg(`${shape}-${variant}`)
-    if (shape === 'square') return markSvg(`rounded-${variant}`)
-
-    // The flap fills the frame, so the circle is cut out of all of it
-    return markSvg(`circle-${variant}`)
-        .replace(
-            '</title>',
-            '</title>\n<clipPath id="disc"><circle cx="256" cy="256" r="256"/></clipPath>\n<g clip-path="url(#disc)">',
-        )
-        .replace('</svg>', '</g>\n</svg>')
-}
-
-const writeIcon = (
-    path,
-    size,
-    { shape = 'square', variant = 'signal', asIs = false } = {},
-) => {
-    write(`${path}.png`, render(iconSvg(shape, variant, asIs), size))
-    write(
-        `${path}-${OTHER[shape]}.png`,
-        render(iconSvg(OTHER[shape], variant, asIs), size),
-    )
+// Icons. The flap fills the frame, so one file serves every place that rounds or
+// crops the corners itself, to a circle too. A place that shows the file as it
+// is (`asIs`) gets the rounded mark, with its own corners and margin.
+const writeIcon = (path, size, { variant = 'signal', asIs = false } = {}) => {
+    const shape = asIs ? 'rounded' : 'square'
+    write(`${path}.png`, render(markSvg(`${shape}-${variant}`), size))
 }
 
 for (const variant of ['signal', 'board']) {
     writeIcon(`github/avatar-${variant}`, 512, { variant })
     writeIcon(`raycast/icon-${variant}`, 512, { variant, asIs: true })
     // Social profiles crop avatars to a circle
-    writeIcon(`social/avatar-${variant}`, 512, { variant, shape: 'circle' })
+    writeIcon(`social/avatar-${variant}`, 512, { variant })
 }
 // Figma Community crops plugin icons to a circle
-writeIcon('figma/icon', 128, { shape: 'circle' })
+writeIcon('figma/icon', 128)
 // The app icon in the Webflow app's settings, which asks for 256×256
 writeIcon('webflow/icon', 256)
 // The Sketch plugin's icon (the manifest's icon), shown as it is in Sketch's
@@ -94,8 +69,7 @@ writeIcon('sketch/icon', 256, { asIs: true })
 // manifest's "any" icons, and a maskable one for Android, which masks icons
 // to shapes as small as a circle 80% of the icon wide. The flap fills the
 // frame whatever the mask, so the maskable mark only shrinks the letter about
-// the center, to leave it room inside that circle. These two have no circle
-// version, as the system masks them; the "any" icons, shown as they are, do.
+// the center, to leave it room inside that circle.
 const MASKABLE_SCALE = 0.8
 
 const maskable = (svg) => {
@@ -122,10 +96,6 @@ const webMark = markSvg('square-signal')
 write('web/apple-touch-icon.png', render(webMark, 180))
 for (const width of [192, 512]) {
     write(`web/icon-${width}.png`, render(webMark, width))
-    write(
-        `web/icon-circle-${width}.png`,
-        render(iconSvg('circle', 'signal', true), width),
-    )
     write(`web/icon-maskable-${width}.png`, render(maskable(webMark), width))
 }
 
