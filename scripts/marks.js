@@ -41,6 +41,9 @@ const APP = { letter: 338, hinge: 5 }
 const ROUNDED = { size: 464, r: 104 }
 // The corners of the one-color version, which no place rounds for it
 const SQUARE_MONO = { r: 112 }
+// The outline icon: the rounded icon's shape as a line, about 1.6px wide at the
+// 24px of an app's toolbar, and a smaller letter that clears it
+const OUTLINE = { line: 34, letter: 270 }
 
 const SIGNAL = '#ffc20e'
 const FLAPS = { top: '#2b3139', bottom: '#262b32' }
@@ -282,4 +285,24 @@ startBox(0, 0, FRAME, FRAME)
 write(
     'square-mono.svg',
     mono(roundedRect(0, 0, FRAME, FRAME, SQUARE_MONO.r) + letterAt(half, 1)),
+)
+
+// The outline: the rounded icon's edge as a ring, with the letter inside, for
+// toolbars whose other icons are lines
+const margin = (FRAME - ROUNDED.size) / 2
+const inner = margin + OUTLINE.line
+startBox(0, 0, FRAME, FRAME)
+write(
+    'square-outline.svg',
+    mono(
+        roundedRect(margin, margin, ROUNDED.size, ROUNDED.size, ROUNDED.r) +
+            roundedRect(
+                inner,
+                inner,
+                FRAME - 2 * inner,
+                FRAME - 2 * inner,
+                ROUNDED.r - OUTLINE.line,
+            ) +
+            letterAt(half, OUTLINE.letter / APP.letter),
+    ),
 )

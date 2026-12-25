@@ -30,7 +30,8 @@ The typeface is [Overpass](https://fonts.google.com/specimen/Overpass), which de
 
 - `square-signal.svg`, `square-board.svg`: fill the frame, for places that crop or round the corners themselves.
 - `rounded-signal.svg`, `rounded-board.svg`: an app icon with its own rounded corners and margin.
-- `square-mono.svg`: the flap alone in one color, with its own rounded corners, the letter cut out and no hinge, for places that take a one-color icon, such as Miro's toolbar.
+- `square-mono.svg`: the flap alone in one color, with its own rounded corners, the letter cut out and no hinge, for places that take a one-color icon.
+- `square-outline.svg`: the rounded icon as a line with the letter inside, in one color, for toolbars whose other icons are lines, such as Miro's.
 - `circle-signal.svg`, `circle-board.svg`: for avatars cropped to a circle. The same drawing as the square ones, since the flap fills the frame and the place that shows it does the cropping.
 
 These app icons are one flap with one letter, 66% of the frame high, so they hold at 16px, where the two tiles of the marks below blur.

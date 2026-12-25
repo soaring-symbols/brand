@@ -903,7 +903,7 @@ ${Array.from(
         `<rect x="${x + 14}" y="${y + 20 + i * 40}" width="20" height="20" rx="5" fill="none" stroke="#8a8c94" stroke-width="1.6"/>`,
 ).join('\n')}
 <rect x="${x + 6}" y="${y + 12 + tools * 40}" width="36" height="36" rx="8" fill="${MIRO.blue}" fill-opacity="0.12"/>
-${img(markSvg('square-mono'), x + 12, y + 18 + tools * 40, 24)}`
+${img(markSvg('square-outline'), x + 12, y + 18 + tools * 40, 24)}`
 }
 
 // The app's panel: its name and a close button over the panel itself
