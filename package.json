@@ -6,18 +6,17 @@
   "scripts": {
     "render": "node scripts/render.js",
     "marks": "node scripts/marks.js",
-    "lint": "eslint . && prettier --check .",
-    "format": "prettier --write .",
+    "lint": "eslint . && oxfmt --check",
+    "format": "oxfmt",
     "video": "node scripts/video/index.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@resvg/resvg-js": "^2.6.2",
     "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
     "fontkitten": "^1.0.3",
     "globals": "^17.15.0",
-    "prettier": "^3.10.3",
+    "oxfmt": "^0.84.0",
     "simple-icons": "^16.41.0",
     "soaring-symbols": "^0.6.6"
   }

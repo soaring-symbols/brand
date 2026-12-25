@@ -46,12 +46,12 @@ The store images show the plugins' UI, so update them when a plugin's look or fe
 | `npm run marks` | Write every mark in `marks/` from `icon.svg`. |
 | `npm run render` | Render every file in `exports/`. |
 | `npm run video` | Render the intro video (macOS); `-- <out.mp4>` picks where, `--music=drive` the other track. |
-| `npm run lint` | ESLint, then Prettier in check mode. |
-| `npm run format` | Prettier. |
+| `npm run lint` | ESLint, then oxfmt in check mode. |
+| `npm run format` | oxfmt. |
 
 Dependencies are tracked in both `package-lock.json` and `bun.lock`; update both together.
 
 ## Conventions
 
-- Prettier (4 spaces, single quotes, no semicolons, trailing commas, width 80) and ESLint, including a blank line before `return`, as in the other Soaring Symbols repos. Markdown is left to markdownlint: `*.md` is in `.prettierignore`, since Prettier pads tables to line up their columns and has no option to stop it, so tables stay compact (`| a | b |`).
+- oxfmt (`.oxfmtrc.json`: 4 spaces, single quotes, no semicolons, trailing commas except in `.jsonc`, width 80) and ESLint, including a blank line before `return`, as in the other Soaring Symbols repos. Markdown is left to markdownlint: `*.md` is in its `ignorePatterns`, since oxfmt pads tables to line up their columns and has no option to stop it, so tables stay compact (`| a | b |`).
 - Commits follow Conventional Commits, e.g. `feat: add a Raycast store screenshot`, `fix: align the hinge line`.
