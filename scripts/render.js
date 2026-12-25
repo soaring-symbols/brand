@@ -240,7 +240,7 @@ const framerWindow = (t, body) => `
 </defs>
 <rect width="${FW}" height="${FH}" rx="14" fill="${t.bg}" filter="url(#window-shadow)"/>
 <g clip-path="url(#window)" font-family="Inter">
-  <svg x="14" y="12" width="16" height="16" viewBox="0 0 512 512">${mark.replace(/<\/?svg[^>]*>/g, '')}</svg>
+  <svg x="14" y="12" width="16" height="16" viewBox="0 0 512 512"><clipPath id="fr-icon"><rect width="512" height="512" rx="102"/></clipPath><g clip-path="url(#fr-icon)">${mark.replace(/<\/?svg[^>]*>/g, '')}</g></svg>
   <text x="38" y="24.4" font-size="12" font-weight="700" fill="${t.text}">Soaring Symbols</text>
   <path d="M ${FW - 26} 15 l 10 10 M ${FW - 16} 15 l -10 10" stroke="${t.tertiaryText}" stroke-width="1.5" stroke-linecap="round"/>
   <g transform="translate(0 ${FBAR})">${body}</g>
