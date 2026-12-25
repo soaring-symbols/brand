@@ -3,8 +3,8 @@
 // The other icons and the lockups copy those tiles as they are, at the same
 // coordinates, and crop with their viewBox, so a change to the tiles goes to
 // icon.svg first and reaches these files on the next run. The app icons
-// (square-*, rounded-*, circle-*) draw their own larger boards around the same
-// letter, sized below. The name is Overpass ExtraBold outlined, from Google
+// (square-*, rounded-*, circle-*) are one flap that fills the frame, with that
+// letter alone, sized below. The name is Overpass ExtraBold outlined, from Google
 // Fonts (see fonts.js), so the files need no font. Change the sizes and
 // spacing below, then run it again.
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -30,26 +30,27 @@ const DARK = {
     '#262b32': '#313842', // flap bottom
 }
 
-// The app icons, in a 512 frame: two boards a gap apart, with the letters the
-// same size in the square and the circle. The square's boards keep the frame's
-// color around them; the circle's are the two halves of a disc, in a ring as
-// wide as the gap, for avatars cropped to a circle.
+// The app icons, in a 512 frame: the icon is one flap, which fills the frame
+// with no board around it, so the corners its place rounds, or the circle it
+// crops, are the flap's own. One letter, 66% of the frame high, holds at 16px,
+// where the two tiles of icon.svg blur. The hinge is thin, as a line any
+// thicker reads as the letter struck through.
 const FRAME = 512
-const APP = { letter: 200, gap: 16, hinge: 7 }
-const SQUARE = { w: 204, h: 344, r: 20 }
-// The letters' distance from the middle of the frame: between the square's (110),
-// where they sit too far in for the disc's boards, and the even space on both
-// sides of each (122), where they drift apart
-const CIRCLE = { ring: APP.gap, r: 16, offset: 116 }
-// The space around the square's boards in its one-color version, which has no
-// background to stand on
-const SQUARE_MONO = { margin: 26 }
+const APP = { letter: 338, hinge: 5 }
 // The rounded app icon: the square one shrunk into its own margin
 const ROUNDED = { size: 464, r: 104 }
+// The corners of the one-color version, which no place rounds for it
+const SQUARE_MONO = { r: 112 }
 
 const SIGNAL = '#ffc20e'
 const FLAPS = { top: '#2b3139', bottom: '#262b32' }
 const HINGE = '#13161a'
+// The app icon's two colorways, each the other's negative: the lower flap a
+// step darker than the upper, and on signal the hinge darker again
+const APP_COLORS = {
+    signal: { top: SIGNAL, bottom: '#f0b60d', hinge: '#c7970b', letter: BOARD },
+    board: { ...FLAPS, hinge: HINGE, letter: SIGNAL },
+}
 
 // The name: caps 150 high beside the tiles, centred on them and 110 after
 // them; 120 high under them, 100 below and centred
@@ -185,71 +186,26 @@ const letterAt = (x, scale) => {
     })
 }
 
-// One board: its shape as a clip path, over the two flaps, letter and hinge
-const board = (id, shape, { x, y, w, h }, letterX, scale = 1) => {
-    const hinge = APP.hinge * scale
-    const rect = (top, height, fill) =>
-        `      <rect x="${trim(x)}" y="${trim(top)}" width="${trim(w)}" height="${trim(height)}" fill="${fill}"/>`
+// The flap: its two halves, the letter and the hinge over it, filling the
+// frame, or at `scale` and clipped to its own rounded corners
+const flap = ({ top, bottom, hinge, letter }, scale = 1, r = 0) => {
+    const size = FRAME * scale
+    const edge = (FRAME - size) / 2
+    const line = APP.hinge * scale
+    const rect = (y, height, fill) =>
+        `<rect${edge ? ` x="${trim(edge)}"` : ''}${y ? ` y="${trim(y)}"` : ''} width="${trim(size)}" height="${trim(height)}" fill="${fill}"/>`
+    const parts = [
+        rect(edge, size / 2, top),
+        rect(half, size / 2, bottom),
+        `<path d="${letterAt(half, scale)}" fill="${letter}"/>`,
+        rect(half - line / 2, line, hinge),
+    ]
+    if (!r) return parts.map((part) => `  ${part}`).join('\n')
 
-    return `    <clipPath id="${id}">${shape}</clipPath>
-    <g clip-path="url(#${id})">
-${rect(y, h / 2, FLAPS.top)}
-${rect(half, h / 2, FLAPS.bottom)}
-      <path d="${letterAt(letterX, scale)}" fill="${PAPER}"/>
-${rect(half - hinge / 2, hinge, HINGE)}
-    </g>`
-}
-
-const squareBoards = (scale = 1) => {
-    const [w, h, r, gap] = [SQUARE.w, SQUARE.h, SQUARE.r, APP.gap].map(
-        (n) => n * scale,
-    )
-
-    return [half - gap / 2 - w, half + gap / 2]
-        .map((x, i) => {
-            const y = half - h / 2
-
-            return board(
-                `f${i}`,
-                `<rect x="${trim(x)}" y="${trim(y)}" width="${trim(w)}" height="${trim(h)}" rx="${trim(r)}"/>`,
-                { x, y, w, h },
-                x + w / 2,
-                scale,
-            )
-        })
-        .join('\n')
-}
-
-// Half a disc on either side of the gap, its two corners rounded by arcs that
-// touch the straight edge and the disc's
-const circleBoards = () => {
-    const R = half - CIRCLE.ring
-    const { r } = CIRCLE
-    const edge = APP.gap / 2
-    const cy = Math.sqrt((R - r) ** 2 - (edge + r) ** 2)
-    const k = R / (R - r)
-
-    return [-1, 1]
-        .map((side, i) => {
-            const at = (x, y) => `${trim(half + side * x)} ${trim(half + y)}`
-            const sweep = side > 0 ? 1 : 0
-            const arc = (radius, x, y) =>
-                `A${radius} ${radius} 0 0 ${sweep} ${at(x, y)}`
-            const d = `M${at(edge, -cy)}${arc(r, (edge + r) * k, -cy * k)}${arc(R, (edge + r) * k, cy * k)}${arc(r, edge, cy)}Z`
-
-            return board(
-                `f${i}`,
-                `<path d="${d}"/>`,
-                {
-                    x: side > 0 ? half + edge : half - R,
-                    y: half - R,
-                    w: R - edge,
-                    h: 2 * R,
-                },
-                half + side * CIRCLE.offset,
-            )
-        })
-        .join('\n')
+    return `  <clipPath id="f0"><rect x="${trim(edge)}" y="${trim(edge)}" width="${trim(size)}" height="${trim(size)}" rx="${trim(r)}"/></clipPath>
+  <g clip-path="url(#f0)">
+${parts.map((part) => `    ${part}`).join('\n')}
+  </g>`
 }
 
 const onTiles = () => startBox(TILES.x0, TILES.y0, TILES.x1, TILES.y1)
@@ -305,39 +261,25 @@ write(
     mono(monoTiles + outline(STACKED.cap, centre, under(TILES.y1), true)),
 )
 
-// The app icons, on signal yellow and on departure-board dark
-const frame = `<rect width="${FRAME}" height="${FRAME}" fill="${SIGNAL}"/>`
-const margin = (FRAME - ROUNDED.size) / 2
-const roundedFrame = `<rect x="${margin}" y="${margin}" width="${ROUNDED.size}" height="${ROUNDED.size}" rx="${ROUNDED.r}" fill="${SIGNAL}"/>`
-for (const [shape, background, boards] of [
-    ['square', frame, squareBoards()],
-    ['rounded', roundedFrame, squareBoards(ROUNDED.size / FRAME)],
-    ['circle', frame, circleBoards()],
-]) {
-    startBox(0, 0, FRAME, FRAME)
-    write(`${shape}-signal.svg`, `  ${background}`, boards)
+// The app icons, on signal yellow and on departure-board dark. The square and
+// the circle are the same drawing, since the place that shows one does the
+// cropping; each keeps its file, so a place takes the one named for its shape.
+for (const [variant, colors] of Object.entries(APP_COLORS)) {
+    for (const shape of ['square', 'circle']) {
+        startBox(0, 0, FRAME, FRAME)
+        write(`${shape}-${variant}.svg`, flap(colors))
+    }
     startBox(0, 0, FRAME, FRAME)
     write(
-        `${shape}-board.svg`,
-        `  ${background.replace(SIGNAL, BOARD)}`,
-        onDark(boards),
+        `rounded-${variant}.svg`,
+        flap(colors, ROUNDED.size / FRAME, ROUNDED.r),
     )
 }
 
-// The square's boards alone in one color, as icon-mono.svg is made, cropped to
-// a square around them
-const [left, top] = [half - APP.gap / 2 - SQUARE.w, half - SQUARE.h / 2]
-const edge = left - SQUARE_MONO.margin
-startBox(edge, edge, FRAME - edge, FRAME - edge)
+// The flap alone in one color, as icon-mono.svg is made: its own rounded
+// corners, the letter cut out and no hinge, so it holds at 16px
+startBox(0, 0, FRAME, FRAME)
 write(
     'square-mono.svg',
-    mono(
-        [left, half + APP.gap / 2]
-            .map(
-                (x) =>
-                    roundedRect(x, top, SQUARE.w, SQUARE.h, SQUARE.r) +
-                    letterAt(x + SQUARE.w / 2, 1),
-            )
-            .join(''),
-    ),
+    mono(roundedRect(0, 0, FRAME, FRAME, SQUARE_MONO.r) + letterAt(half, 1)),
 )

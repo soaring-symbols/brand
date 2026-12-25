@@ -55,10 +55,13 @@ const iconSvg = (shape, variant, asIs) => {
     if (!asIs) return markSvg(`${shape}-${variant}`)
     if (shape === 'square') return markSvg(`rounded-${variant}`)
 
-    return markSvg(`circle-${variant}`).replace(
-        /<rect width="512" height="512"/,
-        '<circle cx="256" cy="256" r="256"',
-    )
+    // The flap fills the frame, so the circle is cut out of all of it
+    return markSvg(`circle-${variant}`)
+        .replace(
+            '</title>',
+            '</title>\n<clipPath id="disc"><circle cx="256" cy="256" r="256"/></clipPath>\n<g clip-path="url(#disc)">',
+        )
+        .replace('</svg>', '</g>\n</svg>')
 }
 
 const writeIcon = (
@@ -89,47 +92,30 @@ writeIcon('sketch/icon', 256, { asIs: true })
 
 // Web icons for the website: the square mark for iOS home screens and the
 // manifest's "any" icons, and a maskable one for Android, which masks icons
-// to shapes as small as a circle 80% of the icon wide. The square tiles reach
-// past that circle, so the maskable mark shrinks them about the center until
-// every tile, corners included, fits inside it. These two have no circle
+// to shapes as small as a circle 80% of the icon wide. The flap fills the
+// frame whatever the mask, so the maskable mark only shrinks the letter about
+// the center, to leave it room inside that circle. These two have no circle
 // version, as the system masks them; the "any" icons, shown as they are, do.
-const MASKABLE_SCALE = 0.77
+const MASKABLE_SCALE = 0.8
 
 const maskable = (svg) => {
-    const tiles = [
-        ...svg.matchAll(
-            /<clipPath[^>]*><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)"\/>/g,
-        ),
-    ].map((m) => m.slice(1).map(Number))
-    if (!tiles.length) throw new Error('No tiles found in the square mark')
+    const letter = svg.match(/<path d="([^"]+)"[^>]*\/>/)
+    if (!letter) throw new Error('No letter found in the square mark')
 
-    // The farthest point of a rounded tile from the center lies on the arc of
-    // its farthest corner
-    const reach = Math.max(
-        ...tiles.map(([x, y, w, h, rx]) => {
-            const dx = Math.max(
-                Math.abs(x + rx - 256),
-                Math.abs(x + w - rx - 256),
-            )
-            const dy = Math.max(
-                Math.abs(y + rx - 256),
-                Math.abs(y + h - rx - 256),
-            )
-
-            return Math.hypot(dx, dy) + rx
-        }),
+    // The letter's reach from the center, as the corner of the box around it
+    const numbers = letter[1].match(/-?[\d.]+/g).map(Number)
+    const reach = Math.hypot(
+        Math.max(...numbers.filter((_, i) => i % 2 === 0)) - 256,
+        Math.max(...numbers.filter((_, i) => i % 2 === 1)) - 256,
     )
     if (reach * MASKABLE_SCALE > 0.4 * 512) {
         throw new Error('The maskable mark leaves the 80% safe zone')
     }
 
-    // Keep the background rect at full size and scale everything after it
-    return svg
-        .replace(
-            /(<rect width="512" height="512"[^>]*\/>)/,
-            `$1\n<g transform="translate(256 256) scale(${MASKABLE_SCALE}) translate(-256 -256)">`,
-        )
-        .replace('</svg>', '</g>\n</svg>')
+    return svg.replace(
+        letter[0],
+        `<g transform="translate(256 256) scale(${MASKABLE_SCALE}) translate(-256 -256)">${letter[0]}</g>`,
+    )
 }
 
 const webMark = markSvg('square-signal')

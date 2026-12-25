@@ -4,14 +4,16 @@ The Soaring Symbols project's own brand mark, and the icons and store images ren
 
 ## The mark
 
-Two split-flap tiles reading "SS", like a departure board, in two colorways:
+Two split-flap tiles reading "SS", like a departure board. The app icon is one flap of that board, filling its frame with a single "S", in two colorways, each the other's negative:
 
-- **Signal**: the tiles on wayfinding yellow, for app icons and avatars. The only place the yellow goes behind the mark.
-- **Board**: the tiles on departure-board dark, their flaps a step lighter so they stand off it, as in the dark marks.
+- **Signal**: a wayfinding-yellow flap with the letter in board dark, for app icons and avatars. The only place the yellow goes behind the mark.
+- **Board**: a departure-board dark flap with the letter in signal yellow.
 
 | Color | Hex | Use |
 | :--- | :--- | :--- |
-| Signal | `#ffc20e` | The one accent: the app icons' background |
+| Signal | `#ffc20e` | The one accent: the app icon's flap, or its letter on dark |
+| Signal flap bottom | `#f0b60d` | Lower half of the app icon's yellow flap |
+| Signal hinge | `#c7970b` | The line across the app icon's yellow flap |
 | Board | `#1f242b` | Dark background |
 | Flap top | `#2b3139` | Upper half of a tile |
 | Flap bottom | `#262b32` | Lower half of a tile |
@@ -28,10 +30,10 @@ The typeface is [Overpass](https://fonts.google.com/specimen/Overpass), which de
 
 - `square-signal.svg`, `square-board.svg`: fill the frame, for places that crop or round the corners themselves.
 - `rounded-signal.svg`, `rounded-board.svg`: an app icon with its own rounded corners and margin.
-- `square-mono.svg`: the square icon's tiles alone in one color with the letters cut out, for places that take a one-color icon, such as Miro's toolbar.
-- `circle-signal.svg`, `circle-board.svg`: for avatars cropped to a circle, the tiles as the two halves of a disc, in a ring as wide as the gap between them. They fill the frame, so the place that shows them does the cropping; below 32px use the square ones, as the ring gets too thin.
+- `square-mono.svg`: the flap alone in one color, with its own rounded corners, the letter cut out and no hinge, for places that take a one-color icon, such as Miro's toolbar.
+- `circle-signal.svg`, `circle-board.svg`: for avatars cropped to a circle. The same drawing as the square ones, since the flap fills the frame and the place that shows it does the cropping.
 
-These app icons draw larger tiles than the marks below, to fill their frame, with the letters the same size in the square and the circle.
+These app icons are one flap with one letter, 66% of the frame high, so they hold at 16px, where the two tiles of the marks below blur.
 
 - `icon.svg`, `icon-dark.svg`: the tiles alone, on light backgrounds as in the website's header, and on dark with the flaps a step lighter, so they stand off the background.
 - `icon-mono.svg`: the simple mark, the tiles alone in one color with the letters cut out and no hinge, so it holds at 16px.
@@ -61,7 +63,7 @@ Every icon comes in both shapes, to use whichever suits the place: the one in th
 | `npm/banner.png` | 2560×880 | The banner at the top of the [npm package](https://www.npmjs.com/package/soaring-symbols)'s README |
 | `web/apple-touch-icon.png` | 180×180 | The [website](https://github.com/soaring-symbols/website)'s home screen icon on iPhone and iPad |
 | `web/icon-{192,512}.png` | 192, 512 | The website's web app manifest icons, `purpose: "any"` |
-| `web/icon-maskable-{192,512}.png` | 192, 512 | The same, `purpose: "maskable"`: the tiles shrunk to fit Android's 80% safe zone |
+| `web/icon-maskable-{192,512}.png` | 192, 512 | The same, `purpose: "maskable"`: the letter shrunk to sit inside Android's 80% safe zone |
 | `producthunt/thumbnail.png` | 240×240 | The Product Hunt post's thumbnail, uploaded by hand with the text in `producthunt/LISTING.md` |
 | `producthunt/gallery-*.png` | 2540×1520 | The launch's gallery, at 2x Product Hunt's 1270×760, uploaded by hand: the collection, an airline's mark variants, tails, alliances and logo history, the npm API and components, the apps and plugins, the image API |
 
