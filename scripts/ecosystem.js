@@ -1,5 +1,5 @@
-// The apps and plugins, for the intro video, the Product Hunt gallery and the
-// npm banner: keep them in step with app/data/ecosystem.ts in soaring-symbols/website.
+// The apps and plugins, for the intro video, the Product Hunt gallery, the
+// npm banner and the ecosystem cover: keep them in step with app/data/ecosystem.ts in soaring-symbols/website.
 import * as simpleIcons from 'simple-icons'
 
 // [name, what it is, its Simple Icons slug], as the website's

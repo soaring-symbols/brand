@@ -51,7 +51,9 @@ One file serves every place that rounds or crops the corners itself, to a circle
 | File | Size | Used by |
 | :--- | :--- | :--- |
 | `github/avatar-signal.png` | 512×512 | The GitHub organization avatar (`avatar-board.png` is the dark option) |
+| `github/social-preview.png` | 2560×1280 | The social preview of [soaring-symbols/soaring-symbols](https://github.com/soaring-symbols/soaring-symbols), shown where its link is shared, uploaded by hand in the repository's settings; also the share image of the [website](https://github.com/soaring-symbols/website)'s homepage |
 | `social/avatar-signal.png` | 512×512 | Social profiles that crop the avatar to a circle, uploaded by hand (`avatar-board.png` is the dark option) |
+| `social/ecosystem.png` | 2560×1280 | The [website](https://github.com/soaring-symbols/website)'s Ecosystem page, as the image shown where its link is shared, and posts about the apps and plugins |
 | `raycast/icon-signal.png` | 512×512 | [Raycast extension](https://github.com/soaring-symbols/raycast) icon |
 | `figma/icon.png` | 128×128 | [Figma plugin](https://github.com/soaring-symbols/figma) Community icon, which Figma crops to a circle |
 | `figma/thumbnail.png` | 1920×1080 | Figma plugin Community thumbnail |
@@ -67,7 +69,7 @@ One file serves every place that rounds or crops the corners itself, to a circle
 | `producthunt/thumbnail.png` | 240×240 | The Product Hunt post's thumbnail, uploaded by hand with the text in `producthunt/LISTING.md` |
 | `producthunt/gallery-*.png` | 2540×1520 | The launch's gallery, at 2x Product Hunt's 1270×760, uploaded by hand: the collection, an airline's mark variants, tails, alliances and logo history, the npm API and components, the apps and plugins, the image API |
 
-The website's social cards are drawn in the [website repo](https://github.com/soaring-symbols/website) itself, and its favicon is made from `square-signal.svg`; its home screen and manifest icons come from `web/`.
+The website's other social cards are drawn in the [website repo](https://github.com/soaring-symbols/website) itself, and its favicon is made from `square-signal.svg`; its home screen and manifest icons come from `web/`.
 
 ## Rendering
 

@@ -6,7 +6,7 @@
 // mock Figma plugin panel, as Figma draws its UI in it, and Overpass Mono for
 // code. The airline marks come from the soaring-symbols package in
 // node_modules.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
 import { ECOSYSTEM, badge } from './ecosystem.js'
@@ -111,7 +111,7 @@ const DARK = '#1f242b',
     LIGHT = '#ecebe4',
     YELLOW = '#ffc20e'
 
-// The name on an image is always the dark lockup, as on the website's Brand
+// The name on a dark image is always the dark lockup, as on the website's Brand
 // page, never the yellow app icon with the name set beside it: the yellow is
 // only for an icon or avatar. A plugin window's title bar keeps it, since the
 // app itself draws the plugin's icon there.
@@ -1562,3 +1562,120 @@ ${bannerApps}
 </svg>`
 
 write('npm/banner.png', render(banner, BW * 2))
+
+// Images shown where a link is shared (1280 × 640, at 2x): the stacked lockup
+// and a line under it on the dark board, with marks floating around them, clear
+// of the outer 40 that some sites crop.
+const SOCIAL_W = 1280,
+    SOCIAL_H = 640
+// Where the marks go: [center x, center y, size]. The last two, above and
+// under the lockup, stay empty when there are fewer marks.
+const SOCIAL_PLACES = [
+    [118, 130, 92],
+    [292, 92, 76],
+    [470, 122, 88],
+    [838, 126, 88],
+    [1010, 88, 76],
+    [1164, 148, 92],
+    [232, 262, 84],
+    [1040, 268, 84],
+    [104, 366, 92],
+    [1176, 366, 84],
+    [250, 454, 92],
+    [1026, 456, 92],
+    [112, 546, 76],
+    [408, 552, 88],
+    [866, 548, 84],
+    [1166, 548, 84],
+    [652, 84, 68],
+    [640, 566, 68],
+]
+const stacked = markSvg('logo-stacked-dark')
+const [, , stackedW, stackedH] = stacked
+    .match(/viewBox="([^"]+)"/)[1]
+    .split(' ')
+    .map(Number)
+const SOCIAL_LOCKUP_H = 176
+const socialLockupW = (SOCIAL_LOCKUP_H * stackedW) / stackedH
+
+// `marks` draw one each, given its left, top and size
+const socialImage = (line, marks) => {
+    if (marks.length > SOCIAL_PLACES.length) {
+        throw new Error(`No place for ${marks.length} marks: add some`)
+    }
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${SOCIAL_W}" height="${SOCIAL_H}" viewBox="0 0 ${SOCIAL_W} ${SOCIAL_H}" font-family="Overpass">
+${canvas(SOCIAL_W, SOCIAL_H)}
+${marks
+    .map((draw, i) => {
+        const [x, y, k] = SOCIAL_PLACES[i]
+
+        return draw(x - k / 2, y - k / 2, k)
+    })
+    .join('\n')}
+${img(stacked, (SOCIAL_W - socialLockupW) / 2, 212, socialLockupW, SOCIAL_LOCKUP_H)}
+<text x="${SOCIAL_W / 2}" y="446" text-anchor="middle" font-size="30" font-weight="700" fill="${LIGHT}">${line}</text>
+</svg>`
+}
+
+// The social preview of the project's GitHub repository, where GitHub takes at
+// most 1 MB: airlines' marks, bare and upright, as their airlines draw them, in
+// the version for dark backgrounds where there is one
+const darkAsset = (slug, file) =>
+    asset(
+        slug,
+        existsSync(`${AIRLINES}/${slug}/${file}-dark.svg`)
+            ? `${file}-dark`
+            : file,
+    )
+const SOCIAL_AIRLINES = [
+    'aer-lingus/icon',
+    'air-france/icon',
+    'korean-air/tail',
+    'air-canada/icon',
+    'jetstar/icon',
+    'thai-airways-international/icon',
+    'singapore-airlines/icon',
+    'cathay-pacific/icon',
+    'vietnam-airlines/icon',
+    'ethiopian-airlines/icon',
+    'airbaltic/tail',
+    'volaris/icon',
+    'air-new-zealand/icon',
+    'japan-airlines/icon',
+    'turkish-airlines/icon',
+    'qatar-airways/icon',
+    'iberia/icon',
+    'qantas/icon',
+]
+write(
+    'github/social-preview.png',
+    render(
+        socialImage(
+            'Airline logos, icons and tails in SVG',
+            SOCIAL_AIRLINES.map(
+                (file) => (x, y, k) =>
+                    img(darkAsset(...file.split('/')), x, y, k),
+            ),
+        ),
+        SOCIAL_W * 2,
+    ),
+)
+
+// The same for the ecosystem: the apps and plugins, as app icons a little
+// smaller than a bare mark, whose artwork fills less of its square
+write(
+    'social/ecosystem.png',
+    render(
+        socialImage(
+            'Right where you design and build',
+            ECOSYSTEM.map(([, , slug]) => (x, y, k) => {
+                const size = k * 0.86
+                const inset = (k - size) / 2
+
+                return badge(slug, x + inset, y + inset, size, DARK)
+            }),
+        ),
+        SOCIAL_W * 2,
+    ),
+)
