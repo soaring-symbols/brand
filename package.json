@@ -15,9 +15,9 @@
     "@resvg/resvg-js": "^2.6.2",
     "eslint": "^10.17.0",
     "fontkitten": "^1.0.3",
-    "globals": "^17.15.0",
-    "oxfmt": "^0.84.0",
-    "simple-icons": "^16.41.0",
-    "soaring-symbols": "^0.6.6"
+    "globals": "^17.15.1",
+    "oxfmt": "^0.85.0",
+    "simple-icons": "^16.42.0",
+    "soaring-symbols": "^1.0.0"
   }
 }

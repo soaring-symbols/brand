@@ -12,6 +12,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
 import { listAirlines } from 'soaring-symbols'
+import { svgLabel } from '../counts.js'
 import { ECOSYSTEM, badge as appBadge } from '../ecosystem.js'
 import { ROOT, googleFont } from '../fonts.js'
 import { TRACKS, writeMusic } from './music.js'
@@ -100,20 +101,7 @@ const tails = [
     'korean-air',
     'tarom',
 ].map((slug) => mark(slug, 'tail'))
-// Every current SVG of the collection: logos, stacked ones too, icons and
-// tails, each in color, mono and dark. An airline that borrows another's marks
-// (`marks`, or only its `marks_types`) adds none. Rounded down to a hundred, and
-// one sum: beside the airlines, a count per type would read as marks missing.
-const borrows = (a, type) =>
-    a.marks && (!a.marks_types || a.marks_types.includes(type))
-const svgCount = airlines.flatMap((a) =>
-    ['logo', 'logo-stacked', 'icon', 'tail']
-        .filter((type) => !borrows(a, type))
-        .flatMap((type) =>
-            ['color', 'mono', 'dark'].filter((v) => a.assets[type]?.[v]),
-        ),
-).length
-const marksLabel = `${(Math.floor(svgCount / 100) * 100).toLocaleString('en-US')}+ SVG logos, icons and tails`
+const marksLabel = `${svgLabel(airlines)} SVG logos, icons and tails`
 const alliances = [
     ['star-alliance', 'Star Alliance'],
     ['oneworld', 'oneworld'],

@@ -9,6 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
+import { svgLabel } from './counts.js'
 import { ECOSYSTEM, badge } from './ecosystem.js'
 import { ROOT, googleFont } from './fonts.js'
 
@@ -1215,7 +1216,7 @@ ${wallTiles}
 <rect y="${36 + 2 * (WALL_K + WALL_GAP) - 10}" width="${PH_W}" height="${WALL_K + 11}" fill="url(#wall-fade)"/>
 ${lockup.replace('<svg ', `<svg x="${(PH_W - HERO_LOCKUP_W) / 2}" y="440" width="${HERO_LOCKUP_W}" height="${HERO_LOCKUP_H}" `)}
 <text x="${PH_W / 2}" y="600" font-size="40" font-weight="800" text-anchor="middle" fill="${LIGHT}">Airline logos, icons and tails in clean SVG</text>
-<text x="${PH_W / 2}" y="652" font-size="24" text-anchor="middle" fill="${LIGHT}" fill-opacity="0.72">${airlineCount}+ airlines from ${countries} countries, free and open source</text>
+<text x="${PH_W / 2}" y="652" font-size="24" text-anchor="middle" fill="${LIGHT}" fill-opacity="0.72">${svgLabel(listAirlines())} SVGs of ${airlineCount}+ airlines from ${countries} countries, free and open source</text>
 <rect x="${PH_W / 2 - 60}" y="696" width="120" height="8" rx="4" fill="${YELLOW}"/>
 </svg>`,
 )
@@ -1260,13 +1261,14 @@ ${varRows}`,
 const TAIL_K = 140,
     TAIL_STEP = (PH_R - PH_X - TAIL_K) / 5,
     TAIL_GAP = 18
-// The tails shown, as in the intro video
+// The tails shown: each fin in a solid color up to its edges, as white ones get
+// lost on their card
 const PH_TAILS = [
     'china-southern-airlines',
-    'eva-air',
+    'saudia',
     'icelandair',
-    'km-malta-airlines',
-    'royal-air-maroc',
+    'virgin-atlantic',
+    'thai-airways-international',
     'tarom',
 ]
 const tailRow = PH_TAILS.map((slug, i) =>
@@ -1677,5 +1679,43 @@ write(
             }),
         ),
         SOCIAL_W * 2,
+    ),
+)
+
+// The cover of the Open Collective page (1368 × 325). The page lays the file
+// down pixel for pixel from its top right corner, so it is not drawn at 2x,
+// and cuts it along a curve from the top left to the bottom right: the marks
+// keep to what stays visible, and to the right edge, all a phone shows. No
+// name on it, as the page sets it right below, beside the avatar.
+const OC_W = 1368,
+    OC_H = 325,
+    OC_K = 68,
+    OC_PITCH = 112
+// Rows of marks from the right edge: [center x of the last one, center y, how
+// many fit before the curve]
+const OC_ROWS = [
+    [1310, 62, 9],
+    [1254, 162, 6],
+    [1310, 262, 4],
+]
+const ocPlaces = OC_ROWS.flatMap(([right, y, n]) =>
+    Array.from({ length: n }, (_, i) => [right - i * OC_PITCH, y]),
+)
+const OC_AIRLINES = [...SOCIAL_AIRLINES, 'lufthansa/icon']
+if (OC_AIRLINES.length !== ocPlaces.length) {
+    throw new Error(`The Open Collective cover takes ${ocPlaces.length} marks`)
+}
+write(
+    'opencollective/cover.png',
+    render(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${OC_W}" height="${OC_H}" viewBox="0 0 ${OC_W} ${OC_H}">
+${canvas(OC_W, OC_H)}
+${OC_AIRLINES.map((file, i) => {
+    const [x, y] = ocPlaces[i]
+
+    return img(darkAsset(...file.split('/')), x - OC_K / 2, y - OC_K / 2, OC_K)
+}).join('\n')}
+</svg>`,
+        OC_W,
     ),
 )

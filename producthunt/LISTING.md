@@ -7,7 +7,7 @@ The text and images for the Product Hunt post launching 1.0.0, pasted into Produ
 - Thumbnail: `exports/producthunt/thumbnail.png` (240×240).
 - Gallery: `exports/producthunt/gallery-1.png` to `gallery-6.png`, at 2x Product Hunt's 1270×760: the collection, an airline's mark variants, tails, alliances and logo history, the npm API and components, the apps and plugins, and the image API.
 
-`npm run render` draws them from the installed `soaring-symbols` package, so render them again after a release for its numbers.
+`npm run render` draws them from the installed `soaring-symbols` package, so render them again after a release for its numbers, and update the same numbers in the text below.
 
 ## Name
 
@@ -19,7 +19,7 @@ Airline logos, icons and tails in clean, consistent SVG
 
 ## Description
 
-Soaring Symbols is a curated, open-source collection of airline logos, icons and tail designs in SVG, all drawn to one set of rules: same viewBox, clean markup, brand colors checked. Every mark comes in color, monochrome and dark-background versions, with a catalog of IATA/ICAO codes, hubs, alliances and brand colors. Use it from npm, a CDN, a free JSON and image API, React, Vue and Svelte components, or the plugins for Figma, Framer, Sketch, Penpot, Raycast and more.
+Soaring Symbols is a curated, open-source collection of 1,300+ SVG logos, icons and tail designs from 250+ airlines, all drawn to one set of rules: same viewBox, clean markup, brand colors checked. Every mark comes in color, monochrome and dark-background versions, with a catalog of IATA/ICAO codes, hubs, alliances and brand colors. Use it from npm, a CDN, a free JSON and image API, React, Vue and Svelte components, or the plugins for Figma, Framer, Sketch, Penpot, Raycast and more.
 
 ## Links
 
@@ -41,7 +41,7 @@ Free
 >
 > I'm Thang. I spent about ten years building travel and holiday package software, and every time a teammate needed an airline logo, they ended up with a blurry PNG, an SVG full of editor junk, or a logo from three rebrands ago.
 >
-> So I started drawing them to one standard: every icon on the same 24×24 grid, every logo on 64×64, clean SVG with brand colors checked, and a monochrome and dark-background version wherever one can be made. Today it's 213 airlines from 97 countries, plus the oneworld, SkyTeam and Star Alliance marks.
+> So I started drawing them to one standard: every icon on the same 24×24 grid, every logo on 64×64, clean SVG with brand colors checked, and a monochrome and dark-background version wherever one can be made. Today it's 1,300+ SVGs of 250 airlines from 110 countries, plus the oneworld, SkyTeam and Star Alliance marks.
 >
 > What you can do with it:
 >
