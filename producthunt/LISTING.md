@@ -19,21 +19,26 @@ Airline logos, icons and tails in clean, consistent SVG
 
 ## Description
 
-Soaring Symbols is a curated, open-source collection of 1,300+ SVG logos, icons and tail designs from 250+ airlines, all drawn to one set of rules: same viewBox, clean markup, brand colors checked. Every mark comes in color, monochrome and dark-background versions, with a catalog of IATA/ICAO codes, hubs, alliances and brand colors. Use it from npm, a CDN, a free JSON and image API, React, Vue and Svelte components, or the plugins for Figma, Framer, Sketch, Penpot, Raycast and more.
+Soaring Symbols is a curated, open-source collection of 1,300+ SVG logos, icons and tail designs from 250+ airlines, all drawn to one set of rules: same viewBox, clean markup, brand colors checked. Most marks also come in monochrome and dark-background versions, with a catalog of IATA/ICAO codes, hubs, alliances and brand colors. Use it from npm, a CDN, a free JSON and image API, React, Vue and Svelte components, or the plugins for Figma, Framer, Sketch, Raycast and more.
 
 ## Links
 
 - Website: <https://soaringsymbols.org>
 - GitHub: <https://github.com/soaring-symbols/soaring-symbols>
 - npm: <https://www.npmjs.com/package/soaring-symbols>
+- MCP server: <https://soaringsymbols.org/mcp>
 
-## Topics
+## Launch tags
 
-Design Tools, Developer Tools, Open Source
+Icons, Developer Tools, Design Tools
+
+## Categories
+
+Icon sets, Design resources
 
 ## Pricing
 
-Free
+Free, open source
 
 ## Maker's first comment
 
@@ -41,18 +46,20 @@ Free
 >
 > I'm Thang. I spent about ten years building travel and holiday package software, and every time a teammate needed an airline logo, they ended up with a blurry PNG, an SVG full of editor junk, or a logo from three rebrands ago.
 >
-> So I started drawing them to one standard: every icon on the same 24×24 grid, every logo on 64×64, clean SVG with brand colors checked, and a monochrome and dark-background version wherever one can be made. Today it's 1,300+ SVGs of 250 airlines from 110 countries, plus the oneworld, SkyTeam and Star Alliance marks.
+> So I started drawing them to one standard: every icon on the same 24×24 grid, every logo on 64×64, clean SVG with brand colors checked, and a monochrome and dark-background version wherever one can be made. Today it's 1,300+ SVGs of 250 airlines from 110 countries, plus the marks of five alliances, oneworld, SkyTeam and Star Alliance among them.
 >
 > What you can do with it:
 >
 > - ✈️ Browse and download every mark on soaringsymbols.org
-> - 📦 `npm install soaring-symbols`, or link any SVG from jsDelivr or unpkg
+> - 📦 npm install soaring-symbols, or link any SVG from jsDelivr or unpkg
 > - 🔌 A free JSON and image API, no key needed (PNG in any color for apps that can't render SVG)
-> - ⚛️ React, Vue and Svelte components: `<AirlineLogo airline="VN" />`
-> - 🎨 Plugins for Figma, Framer, Sketch, Penpot, Webflow, Miro, Raycast and draw.io, and an MCP server for AI assistants
+> - ⚛️ React, Vue and Svelte components: \<AirlineLogo airline="VN" />
+> - 🎨 Plugins for Figma, Framer, Sketch, Raycast and draw.io
+> - 🧩 Miro and Penpot too: they aren't in those marketplaces yet, so install them from soaringsymbols.org/ecosystem. The Webflow app is one you build and add to your own workspace, with the steps on the same page
+> - 🤖 An MCP server for AI assistants
 > - 🕰️ Older logos by year, and old names and codes that still find the airline after a rebrand or merger
 >
-> 1.0 means the data format and API are stable: no breaking changes without a new major version.
+> 1.0 means the data format and API are stable: the fields, file layout and functions change only in a new major version.
 >
 > It's open source (code and data MIT) and contributions are very welcome: missing your favorite airline? The guidelines and the validator on the site check a new SVG before you open a pull request.
 >
