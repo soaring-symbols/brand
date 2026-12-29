@@ -2,7 +2,7 @@
 // resvg, the airline marks from the `soaring-symbols` package, the music
 // from music.js, then encoded and muxed with AVFoundation (macOS only).
 //
-//     npm run video [-- <out.mp4>] [--music=bright|drive]
+//     npm run video [-- <out.mp4>] [--music=bright|drive|calm]
 //
 // Without a path it writes node_modules/.cache/brand/video/intro.mp4; the
 // music is `bright` unless `--music` picks another track from music.js.

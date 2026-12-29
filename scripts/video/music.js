@@ -1,5 +1,5 @@
 // The intro video's background tracks, synthesized here so they carry no
-// third-party rights. Both run at 120 BPM, one chord per bar (2 s), so the
+// third-party rights. All run at 120 BPM, one chord per bar (2 s), so the
 // scene changes, which start on the half second, land on a beat: the drums
 // come in with the icon wall and a final chord rings out under the outro.
 //
@@ -7,6 +7,8 @@
 //   arpeggio, a soft kick, hats and bass.
 // - `drive`: Am9, Fmaj7, C6, G in a house groove, with off-beat chord stabs,
 //   an octave bass, a four-on-the-floor kick, claps and a bell motif.
+// - `calm`: Fmaj9, Em7, Dm9, Cmaj9, two bars each, on a slow pad with a felt
+//   piano line and no drums.
 import { writeFileSync } from 'node:fs'
 
 const SR = 44100
@@ -332,7 +334,84 @@ const drive = (mix, outro, beatFrom) => {
     return 0.22
 }
 
-export const TRACKS = { bright, drive }
+const calm = (mix, outro) => {
+    // Fmaj9, Em7, Dm9, Cmaj9 as MIDI notes, two bars each: pad voicing, bass
+    // root and a slow piano line, one note per beat (0 for a rest).
+    const chords = [
+        {
+            pad: [53, 57, 60, 64, 67],
+            bass: 41,
+            line: [72, 0, 76, 0, 79, 0, 76, 72],
+        },
+        {
+            pad: [52, 55, 59, 62, 67],
+            bass: 40,
+            line: [71, 0, 74, 0, 79, 0, 74, 0],
+        },
+        {
+            pad: [50, 53, 57, 60, 64],
+            bass: 38,
+            line: [69, 0, 72, 0, 77, 0, 76, 72],
+        },
+        {
+            pad: [48, 52, 55, 59, 62],
+            bass: 36,
+            line: [67, 0, 71, 0, 74, 0, 76, 0],
+        },
+    ]
+    // A felt piano: a soft attack, the overtones gone before the note is.
+    const piano = (f) => (t) =>
+        (Math.sin(2 * Math.PI * f * t) +
+            0.22 * Math.sin(4 * Math.PI * f * t) * Math.exp(-t * 3) +
+            0.06 * Math.sin(6 * Math.PI * f * t) * Math.exp(-t * 6)) *
+        Math.exp(-t * 1.6) *
+        Math.min(1, t / 0.012) *
+        Math.min(1, (3 - t) / 0.5)
+
+    const span = BAR * 2
+    for (let i = 0; i * span < outro; i++) {
+        const { pad, bass, line } = chords[i % 4]
+        const t0 = i * span
+        // The pad and bass overlap the next chord, so none starts or ends hard.
+        const len = Math.min(span, outro - t0) + 1.5
+        const swell = (t) =>
+            Math.min(1, t / 1.5) * Math.min(1, Math.max(0, (len - t) / 1.5))
+        pad.forEach((m, k) => {
+            for (const detune of [-0.05, 0.05]) {
+                const f = hz(m + detune)
+                mix.add(
+                    t0,
+                    len,
+                    (t) =>
+                        (Math.sin(2 * Math.PI * f * t) +
+                            0.12 * Math.sin(4 * Math.PI * f * t)) *
+                        swell(t),
+                    (k / 4) * 1.2 - 0.6 + detune * 4,
+                    0.02,
+                )
+            }
+        })
+        mix.add(
+            t0,
+            len,
+            (t) => Math.sin(2 * Math.PI * hz(bass) * t) * swell(t),
+            0,
+            0.05,
+        )
+        line.forEach((m, b) => {
+            const tb = t0 + b * BEAT
+            if (m && tb < outro) {
+                mix.add(tb, 3, piano(hz(m)), b % 4 ? 0.25 : -0.25, 0.06)
+            }
+        })
+    }
+
+    ring(mix, [41, 53, 60, 64, 67, 72, 79], outro, 0.035, 0.7)
+
+    return 0.35
+}
+
+export const TRACKS = { bright, drive, calm }
 
 // Writes a 16-bit stereo WAV of `duration` seconds of `track`, the beat
 // coming in at `beatFrom` (rounded to a beat) and the outro from `outro`.

@@ -90,7 +90,7 @@ npm run render
 
 ## Intro video
 
-A 29.5-second intro to the project, under the 30 seconds many sites allow, 1920×1080 at 30 fps, for social posts: the stacked lockup, a wall of airline icons, one airline's mark variants, tails, alliances, the npm API, the ecosystem and the wide lockup. Its music is synthesized by the script, so it carries no third-party rights, in two tracks: `bright` (the default, a warm pad and arpeggio) and `drive` (a house groove in A minor), picked with `--music`. It needs macOS, since it encodes with AVFoundation through Swift and `afconvert`:
+A 29.5-second intro to the project, under the 30 seconds many sites allow, 1920×1080 at 30 fps, for social posts: the stacked lockup, a wall of airline icons, one airline's mark variants, tails, alliances, the npm API, the ecosystem and the wide lockup. Its music is synthesized by the script, so it carries no third-party rights, in three tracks: `bright` (the default, a warm pad and arpeggio), `drive` (a house groove in A minor) and `calm` (a slow pad and piano, no drums), picked with `--music`. It needs macOS, since it encodes with AVFoundation through Swift and `afconvert`:
 
 ```bash
 npm run video -- ~/Downloads/soaring-symbols-intro.mp4

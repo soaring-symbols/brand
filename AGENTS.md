@@ -52,7 +52,7 @@ The store images show the plugins' UI, so update them when a plugin's look or fe
 | :--- | :--- |
 | `npm run marks` | Write every mark in `marks/` from `icon.svg`. |
 | `npm run render` | Render every file in `exports/`. |
-| `npm run video` | Render the intro video (macOS); `-- <out.mp4>` picks where, `--music=drive` the other track. |
+| `npm run video` | Render the intro video (macOS); `-- <out.mp4>` picks where, `--music=drive` or `--music=calm` another track. |
 | `npm run lint` | ESLint, then oxfmt in check mode. |
 | `npm run format` | oxfmt. |
 
