@@ -100,9 +100,20 @@ const tails = [
     'korean-air',
     'tarom',
 ].map((slug) => mark(slug, 'tail'))
-// Every airline with each mark, defunct and shared ones too, as the website's
-// homepage counts its airlines.
-const countOf = (type) => airlines.filter((a) => a.assets[type]?.color).length
+// Every current SVG of the collection: logos, stacked ones too, icons and
+// tails, each in color, mono and dark. An airline that borrows another's marks
+// (`marks`, or only its `marks_types`) adds none. Rounded down to a hundred, and
+// one sum: beside the airlines, a count per type would read as marks missing.
+const borrows = (a, type) =>
+    a.marks && (!a.marks_types || a.marks_types.includes(type))
+const svgCount = airlines.flatMap((a) =>
+    ['logo', 'logo-stacked', 'icon', 'tail']
+        .filter((type) => !borrows(a, type))
+        .flatMap((type) =>
+            ['color', 'mono', 'dark'].filter((v) => a.assets[type]?.[v]),
+        ),
+).length
+const marksLabel = `${(Math.floor(svgCount / 100) * 100).toLocaleString('en-US')}+ SVG logos, icons and tails`
 const alliances = [
     ['star-alliance', 'Star Alliance'],
     ['oneworld', 'oneworld'],
@@ -234,7 +245,7 @@ const sceneWall = (t, a) => {
     s += text(
         W / 2,
         gy + rows * cell + 90,
-        `${count} airlines • ${countOf('logo')} logos • ${countOf('icon')} icons`,
+        `${count} airlines • ${marksLabel}`,
         { size: 50, opacity: p },
     )
     s += text(W / 2, 100, 'A curated collection', {
